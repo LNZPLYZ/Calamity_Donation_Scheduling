@@ -1,7 +1,16 @@
 {
-  "dependencies": {
-    "@emotion/react": "^11.14.0",
-    "@emotion/styled": "^11.14.1",
-    "@mui/material": "^9.5.0"
+  "name": "mern-starter-template",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A reusable MERN stack starter template",
+  "scripts": {
+    "dev": "concurrently -k -n backend,frontend \"npm run dev --prefix backend\" \"npm run dev --prefix frontend\"",
+    "dev:backend": "npm run dev --prefix backend",
+    "dev:frontend": "npm run dev --prefix frontend",
+    "build": "npm run build --prefix frontend",
+    "start": "npm run start --prefix backend"
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
   }
 }
