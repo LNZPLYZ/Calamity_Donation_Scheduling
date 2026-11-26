@@ -8,7 +8,7 @@ export default function Navbar() {
     <header className="site-header">
       <nav aria-label="Main navigation" className="navbar">
         <NavLink className="brand" to="/">
-          MERN Starter
+          Calamity Donation Management and Pickup Scheduling System
         </NavLink>
         <NavLink className="nav-link" end to="/">
           Home

@@ -20,19 +20,19 @@ const donationItemSchema = new mongoose.Schema({
         required: true,
         // Restrict item categories to the options used by the donation form.
         enum: [
-  "Food Assistance",
-  "Clean Water and Drinking Supplies",
-  "Clothing and Bedding",
-  "Hygiene Kits",
-  "Medical and First Aid Supplies",
-  "Shelter Materials",
-  "Cleaning and Sanitation Supplies",
-  "Baby and Childcare Supplies",
-  "Emergency Equipment",
-  "School Supplies",
-  "Livelihood and Agricultural Assistance",
-  "Financial Assistance",
-  "Other"
+   'Food',
+  'Water',
+  'Clothing',
+  'Hygiene',
+  'Medical Supplies',
+  'Shelter Supplies',
+  'Cleaning Supplies',
+  'Baby Supplies',
+  'Emergency Supplies',
+  'Education Supplies',
+  'Livelihood Supplies',
+  'Financial Assistance',
+  'Other'
         ],
     },
     // The minimum prevents zero or negative quantities from being saved.

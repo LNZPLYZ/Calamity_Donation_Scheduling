@@ -214,3 +214,23 @@ export async function deleteDonation(req, res, next) {
     next(error);
   }
 }
+
+export const getDonorDonationTotal = async (req, res) => {
+  try {
+    const donorId = req.user.id;
+
+    const totalDonations = await Donation.countDocuments({
+      donor_id: donorId,
+    });
+
+    res.status(200).json({
+      totalDonations,
+    });
+  } catch (error) {
+    console.error('Get donor donation total error:', error);
+
+    res.status(500).json({
+      message: 'Failed to count donation requests.',
+    });
+  }
+};
