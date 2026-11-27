@@ -1,0 +1,369 @@
+import { useEffect, useState } from "react";
+import { useNavigate } from "react-router-dom";
+import api from "../../../services/api.js";
+
+export default function MyDonations() {
+  const navigate = useNavigate();
+
+  const [selectedDonation, setSelectedDonation] = useState(null);
+  const [donations, setDonations] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("All");
+
+  const handleEditDonation = (donation) => {
+    navigate(`/donations/${donation._id}/edit`);
+  };
+
+  // Fetch the logged-in donor's donations
+  useEffect(() => {
+    const fetchDonations = async () => {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await api.get("/donations/mine");
+
+        setDonations(response.data.data || []);
+      } catch (err) {
+        console.error("Failed to fetch donations:", err);
+
+        setError(err.response?.data?.message || "Failed to load donations.");
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchDonations();
+  }, []);
+
+  // Calculate donation statistics
+  const totalDonations = donations.length;
+
+  const pendingDonations = donations.filter(
+    (donation) => donation.donation_status === "Pending",
+  ).length;
+
+  const pickupRequestedDonations = donations.filter(
+    (donation) => donation.donation_status === "Pickup Requested",
+  ).length;
+
+  const receivedDonations = donations.filter(
+    (donation) => donation.donation_status === "Received",
+  ).length;
+
+  const donationStats = [
+    {
+      title: "Total Donations",
+      value: totalDonations,
+      color: "blue",
+    },
+    {
+      title: "Pending",
+      value: pendingDonations,
+      color: "yellow",
+    },
+    {
+      title: "Pickup Requested",
+      value: pickupRequestedDonations,
+      color: "orange",
+    },
+    {
+      title: "Received",
+      value: receivedDonations,
+      color: "green",
+    },
+  ];
+
+  // Filter donations by search and status
+  const filteredDonations = donations.filter((donation) => {
+    const itemNames =
+      donation.items?.map((item) => item.item_name).join(", ") || "";
+
+    const categories =
+      [...new Set(donation.items?.map((item) => item.category))].join(", ") ||
+      "";
+
+    const searchText = `${itemNames} ${categories}`.toLowerCase();
+
+    const matchesSearch = searchText.includes(search.toLowerCase());
+
+    const matchesStatus =
+      statusFilter === "All" || donation.donation_status === statusFilter;
+
+    return matchesSearch && matchesStatus;
+  });
+
+  // Format date
+  const formatDate = (date) => {
+    if (!date) return "N/A";
+
+    return new Date(date).toLocaleDateString("en-US", {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    });
+  };
+
+  return (
+    <main className="page-container">
+      {/* Page Header */}
+      <div className="page-header">
+        <div>
+          <h1>My Donations</h1>
+          <p>Manage, monitor, and track your submitted donations.</p>
+        </div>
+      </div>
+
+      {/* Donation Summary */}
+      <section className="donation-summary">
+        {donationStats.map((stat) => (
+          <div className={`stat-card stat-${stat.color}`} key={stat.title}>
+            <h3>{stat.title}</h3>
+            <p>{loading ? "..." : stat.value}</p>
+          </div>
+        ))}
+      </section>
+
+      {/* Donation List */}
+      <section className="dashboard-section">
+        <div className="section-header">
+          <div>
+            <h2>Donation Records</h2>
+            <p>View and manage all your donation submissions.</p>
+          </div>
+        </div>
+
+        {/* Search and Filter */}
+        <div className="donation-toolbar">
+          <input
+            type="text"
+            placeholder="Search donations..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+          >
+            <option value="All">All Statuses</option>
+            <option value="Pending">Pending</option>
+            <option value="Pickup Requested">Pickup Requested</option>
+            <option value="Collected">Collected</option>
+            <option value="Received">Received</option>
+            <option value="Cancelled">Cancelled</option>
+          </select>
+        </div>
+
+        {/* Donations Table */}
+        <div className="table-container">
+          <table className="donations-table">
+            <thead>
+              <tr>
+                <th>Donation</th>
+                <th>Category</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+
+            <tbody>
+              {loading ? (
+                <tr>
+                  <td colSpan="5" className="empty-state">
+                    Loading donations...
+                  </td>
+                </tr>
+              ) : error ? (
+                <tr>
+                  <td colSpan="5" className="empty-state">
+                    {error}
+                  </td>
+                </tr>
+              ) : filteredDonations.length === 0 ? (
+                <tr>
+                  <td colSpan="5" className="empty-state">
+                    No donations found.
+                  </td>
+                </tr>
+              ) : (
+                filteredDonations.map((donation) => {
+                  const itemNames =
+                    donation.items?.map((item) => item.item_name).join(", ") ||
+                    "No items";
+
+                  const categories =
+                    [
+                      ...new Set(donation.items?.map((item) => item.category)),
+                    ].join(", ") || "Uncategorized";
+
+                  return (
+                    <tr key={donation._id}>
+                      <td>
+                        <div className="donation-item-list">
+                          {donation.items.length > 0
+                            ? donation.items.map((item, index) => (
+                                <div key={item._id || index}>
+                                  {item.item_name}
+                                </div>
+                              ))
+                            : "No items"}
+                        </div>
+                      </td>
+                      <td>
+                        <div className="donation-item-list">
+                          {donation.items.length > 0
+                            ? donation.items.map((item, index) => (
+                                <div key={item._id || index}>
+                                  {item.category}
+                                </div>
+                              ))
+                            : "Uncategorized"}
+                        </div>
+                      </td>
+                      <td>{formatDate(donation.created_at)}</td>
+                      <td>
+                        <span
+                          className={`status-badge status-${(
+                            donation.donation_status || "Pending"
+                          )
+                            .toLowerCase()
+                            .replace(/\s+/g, "-")}`}
+                        >
+                          {donation.donation_status || "Pending"}
+                        </span>
+                      </td>
+                      <td>
+                        <div className="action-buttons">
+                          <button
+                            className="action-button view-button"
+                            onClick={() => setSelectedDonation(donation)}
+                          >
+                            View
+                          </button>
+
+                          {donation.donation_status === "Pending" && (
+                            <button
+                              className="action-button edit-button"
+                              onClick={() => handleEditDonation(donation)}
+                            >
+                              Edit
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+      </section>
+      {/* Donation Details Modal */}
+      {selectedDonation && (
+        <div
+          className="modal-overlay"
+          onClick={() => setSelectedDonation(null)}
+        >
+          <div className="donation-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="modal-header">
+              <div>
+                <h2>Donation Details</h2>
+                <p>Complete information about your donation.</p>
+              </div>
+
+              <button
+                className="modal-close-button"
+                onClick={() => setSelectedDonation(null)}
+              >
+                &times;
+              </button>
+            </div>
+
+            <div className="modal-body">
+              {/* Donation Information */}
+              <div className="detail-group">
+                <h3>Donation Information</h3>
+
+                <div className="detail-row">
+                  <span>Donation ID</span>
+                  <strong>{selectedDonation._id}</strong>
+                </div>
+
+                <div className="detail-row">
+                  <span>Date Submitted</span>
+                  <strong>{formatDate(selectedDonation.created_at)}</strong>
+                </div>
+
+                <div className="detail-row">
+                  <span>Status</span>
+                  <strong>
+                    {selectedDonation.donation_status || "Pending"}
+                  </strong>
+                </div>
+              </div>
+
+              {/* Donated Items */}
+              <div className="detail-group">
+                <h3>Donated Items</h3>
+
+                {selectedDonation.items?.length > 0 ? (
+                  <div className="modal-items-list">
+                    {selectedDonation.items.map((item, index) => (
+                      <div className="modal-item" key={item._id || index}>
+                        <div>
+                          <strong>{item.item_name}</strong>
+                          <p>{item.category}</p>
+                        </div>
+
+                        <span className="item-quantity">
+                          Qty: {item.quantity}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p>No donated items recorded.</p>
+                )}
+              </div>
+
+              {/* Pickup Information */}
+              <div className="detail-group">
+                <h3>Pickup Information</h3>
+
+                <div className="detail-row">
+                  <span>Pickup Address</span>
+                  <strong>
+                    {[
+                      selectedDonation.pickup_house_number,
+                      selectedDonation.pickup_street,
+                      selectedDonation.pickup_barangay,
+                      selectedDonation.pickup_city_municipality,
+                      selectedDonation.pickup_province,
+                      selectedDonation.pickup_postal_code,
+                    ]
+                      .filter(Boolean)
+                      .join(", ") || "Not provided"}
+                  </strong>
+                </div>
+              </div>
+            </div>
+
+            <div className="modal-footer">
+              <button
+                className="action-button view-button"
+                onClick={() => setSelectedDonation(null)}
+              >
+                Close
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </main>
+  );
+}

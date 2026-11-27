@@ -1,10 +1,10 @@
 import PageContainer from "../components/common/PageContainer.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 
-import AdminDashboard from "../components/dashboard/AdminDashboard.jsx";
-import DonorDashboard from "../components/dashboard/donor/DonorDashboard.jsx";
-import VolunteerDashboard from "../components/dashboard/VolunteerDashboard.jsx";
-import ReceiverDashboard from "../components/dashboard/RecieverDashboard.jsx";
+import AdminDashboard from "./dashboard/AdminDashboard.jsx";
+import DonorDashboard from "./dashboard/donor/DonorDashboard.jsx";
+import VolunteerDashboard from "./dashboard/VolunteerDashboard.jsx";
+import ReceiverDashboard from "./dashboard/receiver/ReceiverDashboard.jsx";
 
 export default function DashboardPage() {
   const { user } = useAuth();

@@ -1,50 +1,116 @@
-
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useEffect } from "react";
+import { useNavigate, useParams } from "react-router-dom";
+import api from "../../../services/api.js";
 
 const itemCategories = [
-  'Food',
-  'Water',
-  'Clothing',
-  'Hygiene',
-  'Medical Supplies',
-  'Shelter Supplies',
-  'Cleaning Supplies',
-  'Baby Supplies',
-  'Emergency Supplies',
-  'Education Supplies',
-  'Livelihood Supplies',
-  'Financial Assistance',
-  'Other',
+  "Food",
+  "Water",
+  "Clothing",
+  "Hygiene",
+  "Medical Supplies",
+  "Shelter Supplies",
+  "Cleaning Supplies",
+  "Baby Supplies",
+  "Emergency Supplies",
+  "Education Supplies",
+  "Livelihood Supplies",
+  "Financial Assistance",
+  "Other",
 ];
 
 const createEmptyItem = () => ({
-  item_name: '',
-  category: '',
-  quantity: '',
-  unit: '',
-  item_condition: '',
+  item_name: "",
+  category: "",
+  quantity: "",
+  unit: "",
+  item_condition: "",
 });
-
-
 
 export default function DonationForm() {
   const navigate = useNavigate();
+  const { id } = useParams();
+  const isEditing = Boolean(id);
+
+  const [submitting, setSubmitting] = useState(false);
 
   const [donation, setDonation] = useState({
-    calamity_id: '',
-    donation_date: new Date().toLocaleDateString('en-CA'),
-    pickup_house_number: '',
-    pickup_street: '',
-    pickup_barangay: '',
-    pickup_city_municipality: '',
-    pickup_province: '',
-    pickup_postal_code: '',
-    remarks: '',
+    calamity_id: "",
+    donation_date: new Date().toLocaleDateString("en-CA"),
+    pickup_house_number: "",
+    pickup_street: "",
+    pickup_barangay: "",
+    pickup_city_municipality: "",
+    pickup_province: "",
+    pickup_postal_code: "",
+    remarks: "",
   });
 
   const [items, setItems] = useState([createEmptyItem()]);
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState("");
+  const [loadingDonation, setLoadingDonation] = useState(false);
+
+  useEffect(() => {
+    if (!isEditing) return;
+
+    const fetchDonation = async () => {
+      setLoadingDonation(true);
+
+      try {
+        const { data } = await api.get("/donations/mine");
+
+        const donations = data.data;
+        const existingDonation = donations.find(
+          (donation) => donation._id === id,
+        );
+
+        if (!existingDonation) {
+          setMessage("Donation not found.");
+          return;
+        }
+
+        // Load donation information
+        setDonation({
+          calamity_id:
+            existingDonation.calamity_id?._id ||
+            existingDonation.calamity_id ||
+            "",
+          donation_date: existingDonation.donation_date
+            ? new Date(existingDonation.donation_date)
+                .toISOString()
+                .split("T")[0]
+            : "",
+          pickup_house_number: existingDonation.pickup_house_number || "",
+          pickup_street: existingDonation.pickup_street || "",
+          pickup_barangay: existingDonation.pickup_barangay || "",
+          pickup_city_municipality:
+            existingDonation.pickup_city_municipality || "",
+          pickup_province: existingDonation.pickup_province || "",
+          pickup_postal_code: existingDonation.pickup_postal_code || "",
+          remarks: existingDonation.remarks || "",
+        });
+
+        // Load existing donation items
+        setItems(
+          existingDonation.items?.length > 0
+            ? existingDonation.items.map((item) => ({
+                item_name: item.item_name || "",
+                category: item.category || "",
+                quantity: item.quantity ?? "",
+                unit: item.unit || "",
+                item_condition: item.item_condition || "",
+              }))
+            : [createEmptyItem()],
+        );
+      } catch (error) {
+        console.error("Failed to load donation:", error);
+        setMessage("Failed to load donation details.");
+      } finally {
+        setLoadingDonation(false);
+      }
+    };
+
+    fetchDonation();
+  }, [id, isEditing]);
 
   // Update donation information
   const handleDonationChange = (e) => {
@@ -61,9 +127,7 @@ export default function DonationForm() {
     const { name, value } = e.target;
 
     setItems((prev) =>
-      prev.map((item, i) =>
-        i === index ? { ...item, [name]: value } : item
-      )
+      prev.map((item, i) => (i === index ? { ...item, [name]: value } : item)),
     );
   };
 
@@ -78,27 +142,66 @@ export default function DonationForm() {
   };
 
   // Temporary submission handler (backend connection comes later)
-  const handleSubmit = (e) => {
-    e.preventDefault();
+  async function handleSubmit(event) {
+    event.preventDefault();
 
-    setMessage(
-      'Form completed successfully. Backend submission is not yet connected.'
+    if (submitting) return;
+
+    setMessage("");
+    setSubmitting(true);
+
+    try {
+      const payload = {
+        ...donation,
+        calamity_id: donation.calamity_id || null,
+        items: items.map((item) => ({
+          ...item,
+          quantity: Number(item.quantity),
+        })),
+      };
+
+      const { data } = isEditing
+        ? await api.put(`/donations/${id}`, payload)
+        : await api.post("/donations", payload);
+
+      console.log(isEditing ? "Donation updated:" : "Donation created:", data);
+
+      setMessage(
+        data.message ||
+          (isEditing
+            ? "Donation updated successfully!"
+            : "Donation submitted successfully!"),
+      );
+
+      navigate("/dashboard");
+    } catch (error) {
+      console.error(
+        "Donation submission error:",
+        error.response?.data || error.message,
+      );
+
+      setMessage(error.response?.data?.message || "Failed to submit donation.");
+    } finally {
+      setSubmitting(false);
+    }
+  }
+  if (loadingDonation) {
+    return (
+      <div className="page-container donation-form-page">
+        <p>Loading donation details...</p>
+      </div>
     );
-
-    console.log({
-      donation,
-      items,
-    });
-  };
-
+  }
   return (
     <div className="page-container donation-form-page">
       <div className="donation-form-header">
         <div>
           <p className="eyebrow">Donation Management</p>
-          <h1>Create Donation</h1>
+          <h1>{isEditing ? "Edit Donation" : "Create Donation"}</h1>
           <p className="dashboard-subtitle">
-            Provide the donation details and items you would like to donate.
+            {isEditing
+              ? "Update your donation details and donated items."
+              : "Provide the donation details and items you would like to donate."}
           </p>
         </div>
 
@@ -391,16 +494,23 @@ export default function DonationForm() {
             Cancel
           </button>
 
-
-          <button type="handleSubmit" className="button donation-submit-button">
-            Submit Donation
+          <button
+            type="submit"
+            className="button donation-submit-button"
+            disabled={submitting}
+          >
+            {submitting
+              ? isEditing
+                ? "Saving Changes..."
+                : "Submitting Donation..."
+              : isEditing
+                ? "Save Changes"
+                : "Submit Donation"}
           </button>
         </div>
 
         {message && (
-          <p className="success-message donation-form-message">
-            {message}
-          </p>
+          <p className="success-message donation-form-message">{message}</p>
         )}
       </form>
     </div>

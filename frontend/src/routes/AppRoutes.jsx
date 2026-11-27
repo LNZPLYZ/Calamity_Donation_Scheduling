@@ -9,7 +9,13 @@ import LoginPage from "../pages/LoginPage.jsx";
 import NotFoundPage from "../pages/NotFoundPage.jsx";
 import SignupPage from "../pages/SignupPage.jsx";
 
-import DonationForm from "../components/dashboard/donor/DonationForm.jsx";
+import MyDonations from "../pages/dashboard/donor/MyDonations.jsx";
+import DonationForm from "../pages/dashboard/donor/DonationForm.jsx";
+
+import ReceiverDashboard from "../pages/dashboard/receiver/ReceiverDashboard.jsx";
+import MyRequests from "../pages/dashboard/receiver/MyRequests.jsx";
+import AssistanceRequestPage from "../pages/dashboard/receiver/AssistanceRequestPage.jsx";
+
 
 export default function AppRoutes() {
   return (
@@ -23,6 +29,12 @@ export default function AppRoutes() {
         <Route element={<ProtectedRoute />}>
           <Route path="dashboard" element={<DashboardPage />} />
           <Route path="donations/create" element={<DonationForm />} />
+          <Route path="donations/mine" element={<MyDonations />} />
+          <Route path="donations/:id/edit" element={<DonationForm />} />
+
+          <Route path="receiver/dashboard" element={<ReceiverDashboard />} />
+          <Route path="receiver/my-requests" element={<MyRequests />} />
+          <Route path="receiver/request" element={<AssistanceRequestPage />} />
         </Route>
 
         <Route path="*" element={<NotFoundPage />} />

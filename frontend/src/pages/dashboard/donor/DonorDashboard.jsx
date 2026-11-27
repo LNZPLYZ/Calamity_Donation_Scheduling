@@ -6,17 +6,20 @@ export default function DonorDashboard({ user }) {
   const navigate = useNavigate();
 
   const [totalDonations, setTotalDonations] = useState(0);
+  const [donations, setDonations] = useState([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchTotalDonations = async () => {
+    const fetchDonations = async () => {
       try {
-        const { data } = await api.get("/donations/total");
+        const totalResponse = await api.get("/donations/total");
+        setTotalDonations(totalResponse.data.totalDonations);
 
-        setTotalDonations(data.totalDonations);
+        const donationsResponse = await api.get("/donations/mine");
+        setDonations(donationsResponse.data.data);
       } catch (error) {
         console.error(
-          "Fetch total donations error:",
+          "Fetch donations error:",
           error.response?.data || error.message,
         );
       } finally {
@@ -24,60 +27,87 @@ export default function DonorDashboard({ user }) {
       }
     };
 
-    fetchTotalDonations();
+    fetchDonations();
   }, []);
   // Temporary data until connected to the backend
-  const donationStats = [
-    {
-      title: "Total Donation Requests",
-      value: loading ? "..." : totalDonations,
-      color: "yellow",
-    },
-    {
-      title: "Total Donations",
-      value: "UNFINISHED",
-      color: "blue",
-    },
-    {
-      title: "Pending",
-      value: "UNFINISHED",
-      color: "orange",
-    },
-    {
-      title: "Awaiting Pickup",
-      value: "UNFINISHED",
-      color: "purple",
-    },
-    {
-      title: "Completed",
-      value: "UNFINISHED",
-      color: "green",
-    },
-  ];
 
-  const recentDonations = [
-    {
-      id: 1,
-      name: "Food Packs",
-      category: "Food",
-      date: "Nov 25, 2026",
-      status: "Pending",
-    },
-    {
-      id: 2,
-      name: "Clothing",
-      category: "Clothing",
-      date: "Nov 22, 2026",
-      status: "Received",
-    },
-    {
-      id: 3,
-      name: "Hygiene Kits",
-      category: "Hygiene",
-      date: "Nov 20, 2026",
-      status: "Pickup Requested",
-    },
-  ];
+
+const pendingDonations = donations.filter(
+  (donation) => donation.donation_status === "Pending",
+).length;
+
+const pickupRequestedDonations = donations.filter(
+  (donation) => donation.donation_status === "Pickup Requested",
+).length;
+
+const receivedDonations = donations.filter(
+  (donation) => donation.donation_status === "Received",
+).length;
+
+const donationStats = [
+  {
+    title: "Total Donations",
+    value: loading ? "..." : totalDonations,
+    color: "blue",
+  },
+  {
+    title: "Pending",
+    value: loading ? "..." : pendingDonations,
+    color: "yellow",
+  },
+  {
+    title: "Pickup Requested",
+    value: loading ? "..." : pickupRequestedDonations,
+    color: "orange",
+  },
+  {
+    title: "Received",
+    value: loading ? "..." : receivedDonations,
+    color: "green",
+  },
+];
+  const recentDonations = donations.slice(0, 5).map((donation) => {
+    const items = donation.items || [];
+
+    return {
+      id: donation._id,
+      items: items,
+      date: donation.donation_date
+        ? new Date(donation.donation_date).toLocaleDateString("en-US", {
+            month: "short",
+            day: "numeric",
+            year: "numeric",
+          })
+        : "N/A",
+      status: donation.donation_status || "Pending",
+    };
+  });
+
+  const handleDeleteDonation = async (donationId) => {
+    const confirmed = window.confirm(
+      "Are you sure you want to delete this donation?",
+    );
+
+    if (!confirmed) return;
+
+    try {
+      await api.delete(`/donations/${donationId}`);
+
+      // Remove the deleted donation from the dashboard
+      setDonations((prev) =>
+        prev.filter((donation) => donation._id !== donationId),
+      );
+
+      setTotalDonations((prev) => prev - 1);
+    } catch (error) {
+      console.error(
+        "Delete donation error:",
+        error.response?.data || error.message,
+      );
+
+      alert(error.response?.data?.message || "Failed to delete donation.");
+    }
+  };
 
   return (
     <div className="donor-dashboard">
@@ -114,13 +144,13 @@ export default function DonorDashboard({ user }) {
       <section className="dashboard-section">
         <div className="section-header">
           <div>
-            <h2>My Recent Donations (sample data hardcoded)</h2>
+            <h2>My Recent Donations</h2>
             <p>Track the status of your recent contributions.</p>
           </div>
 
           <button
             className="text-link-button"
-            onClick={() => navigate("/donations")}
+            onClick={() => navigate("/donations/mine")}
           >
             View All
           </button>
@@ -134,14 +164,32 @@ export default function DonorDashboard({ user }) {
                 <th>Category</th>
                 <th>Date</th>
                 <th>Status</th>
+                <th>Actions</th>
               </tr>
             </thead>
 
             <tbody>
               {recentDonations.map((donation) => (
                 <tr key={donation.id}>
-                  <td>{donation.name}</td>
-                  <td>{donation.category}</td>
+                  <td>
+                    <div className="donation-item-list">
+                      {donation.items.length > 0
+                        ? donation.items.map((item, index) => (
+                            <div key={item._id || index}>{item.item_name}</div>
+                          ))
+                        : "No items"}
+                    </div>
+                  </td>
+
+                  <td>
+                    <div className="donation-item-list">
+                      {donation.items.length > 0
+                        ? donation.items.map((item, index) => (
+                            <div key={item._id || index}>{item.category}</div>
+                          ))
+                        : "Uncategorized"}
+                    </div>
+                  </td>
                   <td>{donation.date}</td>
                   <td>
                     <span
@@ -151,6 +199,19 @@ export default function DonorDashboard({ user }) {
                     >
                       {donation.status}
                     </span>
+                  </td>
+                  <td>
+                    {donation.status === "Pending" ? (
+                      <button
+                        type="button"
+                        className="donation-delete-button"
+                        onClick={() => handleDeleteDonation(donation.id)}
+                      >
+                        Delete
+                      </button>
+                    ) : (
+                      <span>—</span>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -175,7 +236,7 @@ export default function DonorDashboard({ user }) {
 
           <button
             className="quick-action-card"
-            onClick={() => navigate("/donations")}
+            onClick={() => navigate("/donations/mine")}
           >
             <span className="quick-action-icon">📋</span>
             <span>View Donations</span>

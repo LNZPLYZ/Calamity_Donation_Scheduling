@@ -9,12 +9,12 @@ import {
   getDonations,
   updateDonation,
   getDonorDonationTotal,
+  getMyDonations,
 } from "../controllers/donationController.js";
 
 const router = Router();
 
-router.route("/").post(createDonation).get(getDonations);
-
+router.get("/", getDonations);
 // Total donation requests of the logged-in donor
 router.get(
   "/total",
@@ -27,13 +27,30 @@ router.post(
   '/',
   authenticate,
   authorizeRoles('Donor'),
-  createDonation
+  createDonation,
 );
 
-router
-  .route("/:id")
-  .get(getDonationById)
-  .put(updateDonation)
-  .delete(deleteDonation);
+router.get(
+  '/mine',
+  authenticate,
+  authorizeRoles("Donor"),
+  getMyDonations,
+);
+
+router.get("/:id", getDonationById);
+
+router.put(
+  '/:id',
+  authenticate,
+  authorizeRoles("Donor"),
+  updateDonation,
+);
+
+router.delete(
+  '/:id',
+  authenticate,
+  authorizeRoles("Donor"),
+  deleteDonation,
+);
 
 export default router;
