@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import StatusBadge from "../../../components/common/StatusBadge.jsx";
 import api from "../../../services/api.js";
 
 export default function MyDonations() {
@@ -7,6 +8,7 @@ export default function MyDonations() {
 
   const [selectedDonation, setSelectedDonation] = useState(null);
   const [donations, setDonations] = useState([]);
+  const [pickupTransactions, setPickupTransactions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [search, setSearch] = useState("");
@@ -24,8 +26,10 @@ export default function MyDonations() {
         setError("");
 
         const response = await api.get("/donations/mine");
-
         setDonations(response.data.data || []);
+
+        const pickupResponse = await api.get("/transactions/mine");
+        setPickupTransactions(pickupResponse.data.data || []);
       } catch (err) {
         console.error("Failed to fetch donations:", err);
 
@@ -166,6 +170,7 @@ export default function MyDonations() {
                 <th>Category</th>
                 <th>Date</th>
                 <th>Status</th>
+                <th>Pickup</th>
                 <th>Actions</th>
               </tr>
             </thead>
@@ -173,24 +178,27 @@ export default function MyDonations() {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan="5" className="empty-state">
+                  <td colSpan="6" className="empty-state">
                     Loading donations...
                   </td>
                 </tr>
               ) : error ? (
                 <tr>
-                  <td colSpan="5" className="empty-state">
+                  <td colSpan="6" className="empty-state">
                     {error}
                   </td>
                 </tr>
               ) : filteredDonations.length === 0 ? (
                 <tr>
-                  <td colSpan="5" className="empty-state">
+                  <td colSpan="6" className="empty-state">
                     No donations found.
                   </td>
                 </tr>
               ) : (
                 filteredDonations.map((donation) => {
+                  const pickup = pickupTransactions.find(
+                    (transaction) => transaction.donation_id === donation._id,
+                  );
                   const itemNames =
                     donation.items?.map((item) => item.item_name).join(", ") ||
                     "No items";
@@ -235,6 +243,16 @@ export default function MyDonations() {
                         >
                           {donation.donation_status || "Pending"}
                         </span>
+                      </td>
+                      <td>
+                        {pickup ? (
+                          <>
+                            <StatusBadge status={pickup.transaction_status} />
+                            {pickup.scheduled_date && (
+                              <div>{formatDate(pickup.scheduled_date)}</div>
+                            )}
+                          </>
+                        ) : "Not scheduled"}
                       </td>
                       <td>
                         <div className="action-buttons">
@@ -305,6 +323,22 @@ export default function MyDonations() {
                     {selectedDonation.donation_status || "Pending"}
                   </strong>
                 </div>
+                {pickupTransactions
+                  .filter((transaction) => transaction.donation_id === selectedDonation._id)
+                  .map((transaction) => (
+                    <div className="detail-row" key={transaction._id}>
+                      <span>Pickup schedule</span>
+                      <strong>
+                        {transaction.transaction_status}
+                        {transaction.scheduled_date
+                          ? ` — ${new Date(transaction.scheduled_date).toLocaleString()}`
+                          : ""}
+                        {transaction.user_id
+                          ? ` — Volunteer: ${transaction.user_id.first_name} ${transaction.user_id.last_name}`
+                          : ""}
+                      </strong>
+                    </div>
+                  ))}
               </div>
 
               {/* Donated Items */}

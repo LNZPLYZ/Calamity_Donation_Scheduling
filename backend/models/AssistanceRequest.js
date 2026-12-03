@@ -60,6 +60,11 @@ const assistanceRequestSchema = new mongoose.Schema(
           required: true,
           min: 0.000001,
         },
+        fulfilled_quantity: {
+          type: Number,
+          default: 0,
+          min: 0,
+        },
         unit: {
           type: String,
           required: true,
@@ -68,6 +73,11 @@ const assistanceRequestSchema = new mongoose.Schema(
         remarks: {
           type: String,
           trim: true,
+        },
+        distribution_revision: {
+          type: Number,
+          default: 0,
+          select: false,
         },
       },
     ],
@@ -95,6 +105,29 @@ const assistanceRequestSchema = new mongoose.Schema(
     reviewed_at: {
       type: Date,
       default: null,
+    },
+
+    assigned_volunteer_id: {
+      type: String,
+      ref: "User",
+      default: null,
+      index: true,
+    },
+
+    fulfilled_by: {
+      type: String,
+      ref: "User",
+      default: null,
+    },
+
+    fulfilled_at: {
+      type: Date,
+      default: null,
+    },
+
+    fulfillment_remarks: {
+      type: String,
+      trim: true,
     },
 
     remarks: {

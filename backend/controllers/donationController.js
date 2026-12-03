@@ -3,9 +3,9 @@ import Calamity from "../models/calamityModel.js";
 import Donation from "../models/donationModel.js";
 import DonationItem from "../models/donationItemModel.js";
 import User from "../models/userModel.js";
+import Transaction from "../models/transactionModel.js";
 
-const allowedFields = new Set([
-  "donor_id",
+const createAllowedFields = new Set([
   "calamity_id",
   "pickup_house_number",
   "pickup_street",
@@ -14,7 +14,18 @@ const allowedFields = new Set([
   "pickup_province",
   "pickup_postal_code",
   "donation_date",
-  "donation_status",
+  "remarks",
+]);
+
+const updateAllowedFields = new Set([
+  "calamity_id",
+  "pickup_house_number",
+  "pickup_street",
+  "pickup_barangay",
+  "pickup_city_municipality",
+  "pickup_province",
+  "pickup_postal_code",
+  "donation_date",
   "remarks",
 ]);
 
@@ -29,10 +40,16 @@ function createRequestError(message, status = 400) {
   return error;
 }
 
-function getDonationFields(body, { requireDonor = false } = {}) {
+export function getDonationFields(
+  body,
+  { operation = "create" } = {},
+) {
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     throw createRequestError("Request body must be a JSON object");
   }
+
+  const allowedFields =
+    operation === "update" ? updateAllowedFields : createAllowedFields;
 
   const invalidFields = Object.keys(body).filter(
     (field) => !allowedFields.has(field),
@@ -45,18 +62,6 @@ function getDonationFields(body, { requireDonor = false } = {}) {
   }
 
   const fields = { ...body };
-
-  if (requireDonor && !Object.hasOwn(fields, "donor_id")) {
-    throw createRequestError("donor_id is required");
-  }
-
-  if (Object.hasOwn(fields, "donor_id")) {
-    if (typeof fields.donor_id !== "string" || !fields.donor_id.trim()) {
-      throw createRequestError("donor_id must be a non-empty string");
-    }
-
-    fields.donor_id = fields.donor_id.trim();
-  }
 
   if (Object.hasOwn(fields, "calamity_id") && fields.calamity_id !== null) {
     if (typeof fields.calamity_id !== "string" || !fields.calamity_id.trim()) {
@@ -97,7 +102,7 @@ export async function createDonation(req, res, next) {
   const session = await mongoose.startSession();
 
   try {
-    const { items, donor_id, ...donationBody } = req.body;
+    const { items, ...donationBody } = req.body;
 
     // Donor ID must come from the authenticated user, not the request.
     if (!req.user?.id) {
@@ -110,10 +115,9 @@ export async function createDonation(req, res, next) {
     }
 
     // Validate donation fields and assign the authenticated donor.
-    const fields = getDonationFields({
-      ...donationBody,
-      donor_id: req.user.id,
-    });
+    const fields = getDonationFields(donationBody);
+    fields.donor_id = req.user.id;
+    fields.donation_status = "Pending";
 
     await validateReferences(fields);
 
@@ -266,7 +270,9 @@ export async function updateDonation(req, res, next) {
     }
 
     // Validate donation information.
-    const fields = getDonationFields(donationBody);
+    const fields = getDonationFields(donationBody, {
+      operation: "update",
+    });
 
     if (Object.keys(fields).length === 0) {
       throw createRequestError("Provide donation information to update");
@@ -406,11 +412,32 @@ export async function deleteDonation(req, res, next) {
       });
     }
 
-    await DonationItem.deleteMany({
+    const hasPickupHistory = await Transaction.exists({
       donation_id: donation._id,
+      transaction_type: "Pickup",
     });
+    if (hasPickupHistory) {
+      throw createRequestError(
+        "Donations with pickup history cannot be deleted",
+        409,
+      );
+    }
 
-    await donation.deleteOne();
+    const deletedDonation = await Donation.findOneAndDelete({
+      _id: donation._id,
+      donor_id: req.user.id,
+      donation_status: "Pending",
+    });
+    if (!deletedDonation) {
+      throw createRequestError(
+        "Donation status changed before it could be deleted",
+        409,
+      );
+    }
+
+    await DonationItem.deleteMany({
+      donation_id: deletedDonation._id,
+    });
 
     res.status(200).json({
       success: true,

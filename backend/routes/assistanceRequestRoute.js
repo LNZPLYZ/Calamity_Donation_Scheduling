@@ -6,6 +6,9 @@ import { authorizeRoles } from "../middleware/authorizeRoles.js";
 import {
   createAssistanceRequest,
   getMyAssistanceRequests,
+  listWorkflowRequests,
+  listVolunteers,
+  reviewAssistanceRequest,
 } from "../controllers/assistanceRequestController.js";
 
 const router = Router();
@@ -23,6 +26,27 @@ router.get(
   authenticate,
   authorizeRoles("Receiver"),
   getMyAssistanceRequests
+);
+
+router.get(
+  "/",
+  authenticate,
+  authorizeRoles("Administrator", "Volunteer"),
+  listWorkflowRequests,
+);
+
+router.get(
+  "/volunteers",
+  authenticate,
+  authorizeRoles("Administrator"),
+  listVolunteers,
+);
+
+router.patch(
+  "/:id/review",
+  authenticate,
+  authorizeRoles("Administrator"),
+  reviewAssistanceRequest,
 );
 
 export default router;

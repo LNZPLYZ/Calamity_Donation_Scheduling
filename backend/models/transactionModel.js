@@ -1,26 +1,40 @@
-const mongoose = require('mongoose')
-const generateDocumentId = require('../utils/generateDocumentId')
+import mongoose from "mongoose";
+import generateDocumentId from "../utils/generateDocumentId.js";
 
-// Describe activity related to donations, such as pickup or collection history.
-const transactionSchema = new mongoose.Schema({
+const transactionSchema = new mongoose.Schema(
+  {
     _id: {
-        type: String,
-        default: () => generateDocumentId('TRX'),
+      type: String,
+      default: () => generateDocumentId("TRX"),
     },
-    donation_id: { type: String, required: true, ref: 'Donation', index: true },
-    user_id: { type: String, required: true, ref: 'User', index: true },
+    donation_id: {
+      type: String,
+      required: true,
+      ref: "Donation",
+      index: true,
+    },
+    assistance_request_id: {
+      type: String,
+      ref: "AssistanceRequest",
+      default: null,
+      index: true,
+    },
+    user_id: {
+      type: String,
+      required: true,
+      ref: "User",
+      index: true,
+    },
     transaction_type: {
-        type: String,
-        required: true,
-        // Limit transaction types to the stages defined by this project's data model.
-        enum: ['Pickup', 'Collection', 'Receiving', 'Distribution'],
+      type: String,
+      required: true,
+      enum: ["Pickup", "Collection", "Receiving", "Distribution"],
     },
     transaction_status: {
-        type: String,
-        required: true,
-        // The schema supports these statuses, although no transaction API route is present yet.
-        enum: ['Pending', 'Scheduled', 'In Progress', 'Completed', 'Cancelled'],
-        default: 'Pending',
+      type: String,
+      required: true,
+      enum: ["Pending", "Scheduled", "In Progress", "Completed", "Cancelled"],
+      default: "Pending",
     },
     destination_house_number: { type: String, trim: true },
     destination_street: { type: String, trim: true },
@@ -32,11 +46,30 @@ const transactionSchema = new mongoose.Schema({
     scheduled_date: { type: Date },
     transaction_date: { type: Date },
     remarks: { type: String, trim: true },
-}, {
-    // Use the transactions collection and record both creation and update times.
-    collection: 'transactions',
-    timestamps: { createdAt: 'created_at', updatedAt: 'updated_at' },
-})
+    items: [
+      {
+        donation_item_id: {
+          type: String,
+          ref: "DonationItem",
+          required: true,
+        },
+        assistance_item_id: {
+          type: String,
+          required: true,
+        },
+        item_name: { type: String, required: true, trim: true },
+        category: { type: String, required: true, trim: true },
+        quantity: { type: Number, required: true, min: 0.000001 },
+        unit: { type: String, required: true, trim: true },
+      },
+    ],
+  },
+  {
+    collection: "transactions",
+    timestamps: { createdAt: "created_at", updatedAt: "updated_at" },
+  },
+);
 
-// The donation controller checks this model to protect donations with recorded history.
-module.exports = mongoose.model('Transaction', transactionSchema, 'transactions')
+const Transaction = mongoose.model("Transaction", transactionSchema, "transactions");
+
+export default Transaction;

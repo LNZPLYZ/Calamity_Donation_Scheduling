@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
 import StatusBadge from "../../../components/common/StatusBadge.jsx";
 import SearchBar from "../../../components/common/SearchBar.jsx";
 import StatusFilter from "../../../components/common/StatusFilter.jsx";
@@ -12,10 +11,9 @@ export default function MyRequests() {
   const [statusFilter, setStatusFilter] = useState("all");
 
   const [requests, setRequests] = useState([]);
+  const [distributions, setDistributions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
-
-const navigate = useNavigate();
 
   useEffect(() => {
     const fetchMyRequests = async () => {
@@ -23,9 +21,13 @@ const navigate = useNavigate();
         setLoading(true);
         setErrorMessage("");
 
-        const response = await api.get("/assistance-requests/mine");
+        const [response, distributionResponse] = await Promise.all([
+          api.get("/assistance-requests/mine"),
+          api.get("/transactions/my-distributions"),
+        ]);
 
         setRequests(response.data.data || []);
+        setDistributions(distributionResponse.data.data || []);
       } catch (error) {
         setErrorMessage(
           error.response?.data?.message ||
@@ -131,19 +133,20 @@ const navigate = useNavigate();
               <th>Items</th>
               <th>Date Requested</th>
               <th>Status</th>
-              <th>Action</th>
+              <th>Deliveries</th>
+              <th>Notes</th>
             </tr>
           </thead>
           <tbody>
             {loading ? (
               <tr>
-                <td colSpan="5" className="receiver-empty-state">
+                <td colSpan="6" className="receiver-empty-state">
                   Loading requests...
                 </td>
               </tr>
             ) : filteredRequests.length === 0 ? (
               <tr>
-                <td colSpan="5" className="receiver-empty-state">
+                <td colSpan="6" className="receiver-empty-state">
                   No assistance requests found.
                 </td>
               </tr>
@@ -151,18 +154,53 @@ const navigate = useNavigate();
               filteredRequests.map((request) => (
                 <tr key={request._id}>
                   <td>{request.request_reason}</td>
-                  <td>{request.items?.length || 0}</td>
+                  <td>
+                    {request.items?.map((item) => (
+                      <div key={item._id || item.item_name}>
+                        {item.item_name}: {item.fulfilled_quantity || 0}/{item.quantity} {item.unit}
+                      </div>
+                    ))}
+                  </td>
                   <td>{new Date(request.created_at).toLocaleDateString()}</td>
                   <td>
                     <StatusBadge status={request.request_status} />
                   </td>
                   <td>
-                    <button
-                      className="receiver-request-view-btn"
-                  
-                    >
-                      View
-                    </button>
+                    {distributions
+                      .filter((distribution) => distribution.assistance_request_id === request._id)
+                      .map((distribution) => (
+                        <div key={distribution._id}>
+                          <StatusBadge status={distribution.transaction_status} />
+                          {distribution.scheduled_date && (
+                            <small>{new Date(distribution.scheduled_date).toLocaleString()}</small>
+                          )}
+                          {distribution.user_id && (
+                            <small>
+                              Volunteer: {distribution.user_id.first_name}{" "}
+                              {distribution.user_id.last_name}
+                            </small>
+                          )}
+                          {distribution.items?.map((item) => (
+                            <div key={`${distribution._id}-${item.assistance_item_id}`}>
+                              {item.item_name}: {item.quantity} {item.unit}
+                            </div>
+                          ))}
+                          {distribution.remarks && <small>{distribution.remarks}</small>}
+                        </div>
+                      ))}
+                    {distributions.every((distribution) => distribution.assistance_request_id !== request._id) && "No deliveries scheduled"}
+                  </td>
+                  <td>
+                    {request.remarks && <div>Review: {request.remarks}</div>}
+                    {request.fulfillment_remarks && (
+                      <div>Fulfillment: {request.fulfillment_remarks}</div>
+                    )}
+                    {request.assigned_volunteer_id && (
+                      <small>
+                        Volunteer: {request.assigned_volunteer_id.first_name}{" "}
+                        {request.assigned_volunteer_id.last_name}
+                      </small>
+                    )}
                   </td>
                 </tr>
               ))

@@ -48,6 +48,20 @@ export default function DonationForm() {
   const [items, setItems] = useState([createEmptyItem()]);
   const [message, setMessage] = useState("");
   const [loadingDonation, setLoadingDonation] = useState(false);
+  const [calamities, setCalamities] = useState([]);
+
+  useEffect(() => {
+    const fetchCalamities = async () => {
+      try {
+        const { data } = await api.get("/calamities");
+        setCalamities(data.data || []);
+      } catch (error) {
+        console.error("Failed to load calamities:", error);
+      }
+    };
+
+    fetchCalamities();
+  }, []);
 
   useEffect(() => {
     if (!isEditing) return;
@@ -236,11 +250,15 @@ export default function DonationForm() {
                 onChange={handleDonationChange}
               >
                 <option value="">Select a calamity (optional)</option>
+                {calamities.map((calamity) => (
+                  <option key={calamity._id} value={calamity._id}>
+                    {calamity.calamity_name}
+                    {calamity.city_municipality
+                      ? ` - ${calamity.city_municipality}`
+                      : ""}
+                  </option>
+                ))}
               </select>
-
-              <small>
-                Calamity selection will be connected to your database later.
-              </small>
             </div>
 
             <div className="input-field">

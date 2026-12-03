@@ -1047,3 +1047,166 @@ h1 {
 .edit-button:hover {
   background-color: #d9952b;
 }
+
+.request-review-controls {
+  display: grid;
+  min-width: 190px;
+  gap: 0.5rem;
+}
+
+.request-review-controls select,
+.request-review-controls textarea {
+  width: 100%;
+  padding: 0.6rem;
+  border: 1px solid #cbd3df;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #172033;
+  font: inherit;
+}
+
+.request-review-controls textarea {
+  resize: vertical;
+}
+
+.request-review-controls button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.volunteer-assignment-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.volunteer-assignment-list .dashboard-section {
+  margin: 0;
+}
+
+.pickup-card-list {
+  display: grid;
+  gap: 1rem;
+}
+
+.pickup-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 360px);
+  gap: 1.25rem;
+  padding: 1.25rem;
+  border: 1px solid #e3e8f0;
+  border-radius: 0.75rem;
+  background: #fff;
+}
+
+.pickup-card h2,
+.pickup-card h3 {
+  margin-top: 0;
+}
+
+.pickup-schedule-controls {
+  display: grid;
+  align-content: start;
+  gap: 0.75rem;
+}
+
+.pickup-schedule-controls label {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.pickup-schedule-controls input,
+.pickup-schedule-controls select {
+  width: 100%;
+  min-width: 0;
+  padding: 0.65rem;
+  border: 1px solid #cbd3df;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #172033;
+  font: inherit;
+}
+
+.pickup-actions {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.distribution-form {
+  display: grid;
+  gap: 1rem;
+}
+
+.distribution-form > label,
+.distribution-line > label {
+  display: grid;
+  gap: 0.35rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.distribution-form select,
+.distribution-form input,
+.distribution-form textarea {
+  width: 100%;
+  min-width: 0;
+  padding: 0.65rem;
+  border: 1px solid #cbd3df;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #172033;
+  font: inherit;
+}
+
+.distribution-line {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid #e3e8f0;
+  border-radius: 0.75rem;
+  background: #f9fafc;
+}
+
+.status-scheduled {
+  background: #eaf1ff;
+  color: #3156a4;
+}
+
+.status-in-progress {
+  background: #fff4df;
+  color: #986600;
+}
+
+.status-completed {
+  background: #e5f5eb;
+  color: #237548;
+}
+
+.status-approved,
+.status-fulfilled {
+  background: #e5f5eb;
+  color: #237548;
+}
+
+.status-rejected {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.status-partially-fulfilled {
+  background: #fff4df;
+  color: #986600;
+}
+
+@media (max-width: 768px) {
+  .pickup-card {
+    grid-template-columns: 1fr;
+  }
+
+  .distribution-line {
+    grid-template-columns: 1fr;
+  }
+}

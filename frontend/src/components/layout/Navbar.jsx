@@ -37,6 +37,34 @@ export default function Navbar() {
               </NavLink>
             )}
 
+            {role === "administrator" && (
+              <>
+                <NavLink className="nav-link" to="/admin/assistance-requests">
+                  Review Requests
+                </NavLink>
+                <NavLink className="nav-link" to="/admin/pickups">
+                  Schedule Pickups
+                </NavLink>
+                <NavLink className="nav-link" to="/admin/distributions">
+                  Receiving & Distribution
+                </NavLink>
+              </>
+            )}
+
+            {role === "volunteer" && (
+              <>
+                <NavLink className="nav-link" to="/volunteer/assignments">
+                  Assigned Requests
+                </NavLink>
+                <NavLink className="nav-link" to="/volunteer/pickups">
+                  Donation Pickups
+                </NavLink>
+                <NavLink className="nav-link" to="/volunteer/distributions">
+                  Distributions
+                </NavLink>
+              </>
+            )}
+
             <button className="nav-button" onClick={logout} type="button">
               Sign out
             </button>

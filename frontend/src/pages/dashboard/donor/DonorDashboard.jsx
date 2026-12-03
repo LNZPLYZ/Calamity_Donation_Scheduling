@@ -245,7 +245,7 @@ const donationStats = [
 
           <button
             className="quick-action-card"
-            onClick={() => navigate("/profile")}
+            onClick={() => navigate("/dashboard")}
           >
             <span className="quick-action-icon">👤</span>
             <span>My Profile</span>
