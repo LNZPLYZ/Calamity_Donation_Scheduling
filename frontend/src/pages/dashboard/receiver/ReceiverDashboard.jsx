@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import StatusBadge from "../../../components/common/StatusBadge.jsx";
 import LoadingIndicator from "../../../components/common/LoadingIndicator.jsx";
 import ErrorMessage from "../../../components/common/ErrorMessage.jsx";
 import api from "../../../services/api.js";
@@ -8,181 +7,133 @@ import "./ReceiverDashboard.css";
 
 export default function ReceiverDashboard() {
   const navigate = useNavigate();
-
-  const [requests, setRequests] = useState([]);
+  const [queue, setQueue] = useState([]);
+  const [receipts, setReceipts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
-    const fetchMyRequests = async () => {
+    const load = async () => {
       try {
         setLoading(true);
-        setErrorMessage("");
-
-        const response = await api.get("/assistance-requests/mine");
-
-        setRequests(response.data.data || []);
+        const [queueResponse, receiptResponse] = await Promise.all([
+          api.get("/transactions/receiving-queue"),
+          api.get("/transactions/receipts"),
+        ]);
+        setQueue(queueResponse.data.data || []);
+        setReceipts(receiptResponse.data.data || []);
       } catch (error) {
-        setErrorMessage(
-          error.response?.data?.message ||
-            "Failed to load your assistance requests.",
-        );
+        setErrorMessage(error.response?.data?.message || "Failed to load the receiver dashboard.");
       } finally {
         setLoading(false);
       }
     };
-
-    fetchMyRequests();
+    load();
   }, []);
-
-  const totalRequests = requests.length;
-
-  const pendingRequests = requests.filter(
-    (request) => request.request_status === "Pending",
-  ).length;
-
-  const approvedRequests = requests.filter(
-    (request) => request.request_status === "Approved",
-  ).length;
-
-  const fulfilledRequests = requests.filter(
-    (request) => request.request_status === "Fulfilled",
-  ).length;
 
   return (
     <div className="receiver-dashboard">
       <div className="receiver-dashboard-header">
-  <div>
-    <h1>Receiver Dashboard</h1>
-    <p>Manage your assistance requests and monitor their status.</p>
-  </div>
+        <div>
+          <p className="eyebrow">Receiver / Overview</p>
+          <h1>Every item deserves an accurate record.</h1>
+          <p>Review delivered goods, verify quantities, and maintain receipts.</p>
+        </div>
+        <button className="receiver-action-button" type="button" onClick={() => navigate("/receiver/receipts")}>
+          Receipt history →
+        </button>
+      </div>
 
-  <button
-    className="receiver-request-view-btn"
-    onClick={() => navigate("/receiver/request")}
-  >
-    + Create Request
-  </button>
-</div>
-      {/* Summary Cards */}
       <div className="receiver-stats">
         <div className="receiver-stat-card">
-          <h3>Total Requests</h3>
-          <h2>{totalRequests}</h2>
+          <h3>Awaiting verification</h3>
+          <h2>{loading ? "..." : queue.length}</h2>
         </div>
-
         <div className="receiver-stat-card">
-          <h3>Pending</h3>
-          <h2>{pendingRequests}</h2>
+          <h3>Confirmed receipts</h3>
+          <h2>{loading ? "..." : receipts.length}</h2>
         </div>
-
         <div className="receiver-stat-card">
-          <h3>Approved</h3>
-          <h2>{approvedRequests}</h2>
-        </div>
-
-        <div className="receiver-stat-card">
-          <h3>Received</h3>
-          <h2>{fulfilledRequests}</h2>
+          <h3>Received donation summary</h3>
+          <h2>—</h2>
         </div>
       </div>
 
-      {/* Recent Assistance Requests */}
-      <div className="receiver-recent-requests">
-        <div className="receiver-section-header">
-          <h2>Recent Assistance Requests</h2>
-          <button
-            className="receiver-request-view-btn"
-            onClick={() => navigate("/receiver/my-requests")}
-          >
-            View All
-          </button>
-        </div>
-
-        {loading && <LoadingIndicator />}
-
-        <ErrorMessage message={errorMessage} />
-        <div className="receiver-table-container">
-          <table>
-            <thead>
-              <tr>
-                <th>Request</th>
-                <th>Quantity</th>
-                <th>Date Requested</th>
-                <th>Status</th>
-                {/*  <th>Action</th> */}
-              </tr>
-            </thead>
-
-            <tbody>
-              {loading ? (
+      <ErrorMessage message={errorMessage} />
+      {loading ? <LoadingIndicator /> : (
+        <div className="receiver-recent-receipts">
+          <div className="receiver-section-header">
+            <div>
+              <h2>Awaiting verification</h2>
+              <p>Collected goods need a separate physical receiving check.</p>
+            </div>
+          </div>
+          <div className="receiver-table-container">
+            <table>
+              <thead>
                 <tr>
-                  <td colSpan="4" className="receiver-empty-state">
-                    Loading requests...
-                  </td>
+                  <th>Donation</th>
+                  <th>Relief operation</th>
+                  <th>Items</th>
+                  <th>Status</th>
+                  <th>Action</th>
                 </tr>
-              ) : requests.length === 0 ? (
-                <tr>
-                  <td colSpan="4" className="receiver-empty-state">
-                    No assistance requests yet.
-                  </td>
-                </tr>
-              ) : (
-                requests.slice(0, 5).map((request) => (
-                  <tr key={request._id}>
-                    <td>{request.request_reason}</td>
-                    <td>{request.items?.length || 0}</td>
-                    <td>{new Date(request.created_at).toLocaleDateString()}</td>
-                    <td>
-                      <StatusBadge status={request.request_status} />
+              </thead>
+              <tbody>
+                {queue.length === 0 ? (
+                  <tr>
+                    <td colSpan="5" className="receiver-empty-state">
+                      No donations awaiting verification.
                     </td>
-                    {/*
-                    <td>
-                 
-                      <button
-                        className="receiver-request-view-btn"
-                        onClick={() => navigate("/receiver/my-requests")}
-                      >
-                        View
-                      </button>
-                 
-
-                    </td>
-                           */}
                   </tr>
-                ))
-              )}
-            </tbody>
-          </table>
+                ) : queue.map((donation) => (
+                  <tr key={donation._id}>
+                    <td>{donation._id}</td>
+                    <td>
+                      {donation.calamity_id?.calamity_name || "Not assigned"}
+                      {donation.calamity_id?.city_municipality ? ` · ${donation.calamity_id.city_municipality}` : ""}
+                    </td>
+                    <td>{donation.items?.length || 0} item types</td>
+                    <td><span className="status-badge status-collected">Collected</span></td>
+                    <td>
+                      <button
+                        type="button"
+                        className="receiver-action-button"
+                        onClick={() => navigate("/receiver/verify", { state: { donationId: donation._id } })}
+                      >
+                        Verify
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
+      )}
 
-      {/* Quick Actions */}
-      <div className="receiver-quick-actions">
+      <div className="receiver-recent-receipts">
         <div className="receiver-section-header">
-          <h2>Quick Actions</h2>
+          <h2>Recent confirmed receipts</h2>
         </div>
-
-        <div className="receiver-actions-grid">
-          <button
-            className="receiver-action-card"
-            onClick={() => navigate("/receiver/request")}
-          >
-            <span className="receiver-action-icon">+</span>
-            <span>Request Assistance</span>
-          </button>
-
-          <button
-            className="receiver-action-card"
-            onClick={() => navigate("/receiver/my-requests")}
-          >
-            My Requests
-          </button>
-
-          <button className="receiver-action-card">
-            <span className="receiver-action-icon">📦</span>
-            <span>Available Assistance</span>
-          </button>
+        <div className="receiver-table-container">
+          {receipts.length === 0 ? (
+            <p className="receiver-empty-state">No finalized receipts to display yet.</p>
+          ) : (
+            <table>
+              <thead><tr><th>Receipt</th><th>Donation</th><th>Verified by</th><th>Confirmed</th></tr></thead>
+              <tbody>
+                {receipts.slice(0, 5).map((receipt) => (
+                  <tr key={receipt._id}>
+                    <td>{receipt._id}</td>
+                    <td>{receipt.donation_id?._id || "—"}</td>
+                    <td>{receipt.user_id ? `${receipt.user_id.first_name} ${receipt.user_id.last_name}` : "—"}</td>
+                    <td>{receipt.transaction_date ? new Date(receipt.transaction_date).toLocaleString() : "—"}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
         </div>
       </div>
     </div>

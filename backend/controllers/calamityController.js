@@ -1,6 +1,5 @@
 import Calamity from "../models/calamityModel.js";
 import Donation from "../models/donationModel.js";
-import AssistanceRequest from "../models/AssistanceRequest.js";
 
 const allowedFields = new Set([
   "calamity_name",
@@ -150,11 +149,8 @@ export async function updateCalamity(req, res, next) {
 
 export async function deleteCalamity(req, res, next) {
   try {
-    const [donation, request] = await Promise.all([
-      Donation.exists({ calamity_id: req.params.id }),
-      AssistanceRequest.exists({ calamity_id: req.params.id }),
-    ]);
-    if (donation || request) {
+    const donation = await Donation.exists({ calamity_id: req.params.id });
+    if (donation) {
       throw requestError("Calamity cannot be deleted because records reference it", 409);
     }
 

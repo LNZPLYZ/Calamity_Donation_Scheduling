@@ -13,12 +13,6 @@ const transactionSchema = new mongoose.Schema(
       ref: "Donation",
       index: true,
     },
-    assistance_request_id: {
-      type: String,
-      ref: "AssistanceRequest",
-      default: null,
-      index: true,
-    },
     user_id: {
       type: String,
       required: true,
@@ -28,7 +22,7 @@ const transactionSchema = new mongoose.Schema(
     transaction_type: {
       type: String,
       required: true,
-      enum: ["Pickup", "Collection", "Receiving", "Distribution"],
+      enum: ["Pickup", "Collection", "Receiving"],
     },
     transaction_status: {
       type: String,
@@ -36,12 +30,6 @@ const transactionSchema = new mongoose.Schema(
       enum: ["Pending", "Scheduled", "In Progress", "Completed", "Cancelled"],
       default: "Pending",
     },
-    destination_house_number: { type: String, trim: true },
-    destination_street: { type: String, trim: true },
-    destination_barangay: { type: String, trim: true },
-    destination_city_municipality: { type: String, trim: true },
-    destination_province: { type: String, trim: true },
-    destination_postal_code: { type: String, trim: true },
     requested_date: { type: Date },
     scheduled_date: { type: Date },
     transaction_date: { type: Date },
@@ -51,10 +39,6 @@ const transactionSchema = new mongoose.Schema(
         donation_item_id: {
           type: String,
           ref: "DonationItem",
-          required: true,
-        },
-        assistance_item_id: {
-          type: String,
           required: true,
         },
         item_name: { type: String, required: true, trim: true },

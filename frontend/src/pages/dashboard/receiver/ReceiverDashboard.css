@@ -77,8 +77,8 @@
 }
 
 
-/* Recent Assistance Requests */
-.receiver-recent-requests {
+/* Receiving Queue and Receipt History */
+.receiver-recent-receipts {
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 12px;
@@ -206,165 +206,13 @@
   }
 }
 
-.receiver-requests-page {
-  padding: 20px;
-}
-
-.receiver-requests-header {
-  margin-bottom: 25px;
-}
-
-.receiver-requests-header h1 {
-  margin-bottom: 8px;
-  font-size: 28px;
-  font-weight: 600;
-}
-
-.receiver-requests-header p {
-  color: #6b7280;
-  font-size: 14px;
-}
-
-/* Search and Filter */
-.receiver-requests-toolbar {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 15px;
-  margin-bottom: 20px;
-}
-
-.receiver-search input {
-  width: 280px;
-  padding: 10px 14px;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
-  outline: none;
-}
-
-.receiver-search input:focus {
-  border-color: #3156a4;
-}
-
-.receiver-status-filter select {
-  padding: 10px 14px;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
-  outline: none;
-  background: white;
-  cursor: pointer;
-}
-
-/* Table Container */
-.receiver-requests-table-container {
-  background: white;
-  border-radius: 12px;
-  overflow-x: auto;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-}
-
-.receiver-requests-table {
-  width: 100%;
-  border-collapse: collapse;
-  min-width: 700px;
-}
-
-.receiver-requests-table th,
-.receiver-requests-table td {
-  padding: 15px 18px;
-  text-align: left;
-  border-bottom: 1px solid #e5e7eb;
-}
-
-.receiver-requests-table th {
-  background: #f9fafb;
-  color: #374151;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.receiver-requests-table td {
-  font-size: 14px;
-  color: #4b5563;
-}
-
 .receiver-empty-state {
   text-align: center !important;
   padding: 40px !important;
   color: #9ca3af !important;
 }
 
-/* Responsive */
-@media (max-width: 768px) {
-  .receiver-requests-page {
-    padding: 15px;
-  }
-
-  .receiver-requests-toolbar {
-    flex-direction: column;
-    align-items: stretch;
-  }
-
-  .receiver-search input {
-    width: 100%;
-    box-sizing: border-box;
-  }
-
-  .receiver-status-filter select {
-    width: 100%;
-  }
-}
-
-
-/* My Requests Summary Cards */
-.receiver-requests-stats {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 20px;
-  margin-bottom: 25px;
-}
-
-.receiver-request-stat-card {
-  background: white;
-  padding: 20px;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-  transition: transform 0.2s ease;
-}
-
-.receiver-request-stat-card:hover {
-  transform: translateY(-3px);
-}
-
-.receiver-request-stat-card h3 {
-  font-size: 14px;
-  color: #6b7280;
-  font-weight: 500;
-  margin-bottom: 10px;
-}
-
-.receiver-request-stat-card h2 {
-  font-size: 28px;
-  font-weight: 700;
-  color: #1f2937;
-  margin: 0;
-}
-
-/* Responsive Summary Cards */
-@media (max-width: 1024px) {
-  .receiver-requests-stats {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (max-width: 600px) {
-  .receiver-requests-stats {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* My Requests Action Button */
-.receiver-request-view-btn {
+.receiver-action-button {
   padding: 7px 14px;
   border: none;
   border-radius: 6px;
@@ -375,7 +223,7 @@
   transition: background 0.2s ease;
 }
 
-.receiver-request-view-btn:hover {
+.receiver-action-button:hover {
   background: #244583;
 }
 
@@ -394,16 +242,6 @@
 .status-badge.pending {
   background: #fff3cd;
   color: #856404;
-}
-
-.status-badge.approved {
-  background: #d4edda;
-  color: #155724;
-}
-
-.status-badge.rejected {
-  background: #f8d7da;
-  color: #721c24;
 }
 
 .status-badge.preparing {
@@ -468,28 +306,11 @@
 }
 
 /* Summary Card Colors */
-.receiver-request-stat-card:nth-child(1) {
-  border-left: 4px solid #3156a4;
-}
-
-.receiver-request-stat-card:nth-child(2) {
-  border-left: 4px solid #e69a32;
-}
-
-.receiver-request-stat-card:nth-child(3) {
-  border-left: 4px solid #28a745;
-}
-
-.receiver-request-stat-card:nth-child(4) {
-  border-left: 4px solid #17a2b8;
-}
-
-
 /* ================================
-   Assistance Request Form
+   Receiver Panels and Verification
 ================================ */
 
-.receiver-assistance-form {
+.receiver-panel {
   background: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 12px;
@@ -497,201 +318,12 @@
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
 }
 
-.receiver-form-section {
-  margin-bottom: 28px;
-}
-
-.receiver-form-section h2 {
-  font-size: 18px;
-  font-weight: 600;
-  color: #1e293b;
-  margin-bottom: 8px;
-}
-
-.receiver-form-section p {
-  color: #64748b;
-  font-size: 14px;
-  margin-bottom: 20px;
-}
-
-.receiver-form-group {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 18px;
-}
-
-.receiver-form-group label {
-  font-size: 14px;
-  font-weight: 600;
-  color: #334155;
-}
-
-.receiver-form-group input,
-.receiver-form-group select,
-.receiver-form-group textarea {
-  width: 100%;
-  padding: 11px 13px;
-  border: 1px solid #d1d5db;
-  border-radius: 8px;
-  outline: none;
-  font-size: 14px;
-  color: #334155;
-  background: #ffffff;
-  box-sizing: border-box;
-}
-
-.receiver-form-group input:focus,
-.receiver-form-group select:focus,
-.receiver-form-group textarea:focus {
-  border-color: #3156a4;
-  box-shadow: 0 0 0 3px rgba(49, 86, 164, 0.1);
-}
-
-.receiver-form-group textarea {
-  resize: vertical;
-  min-height: 110px;
-}
-
-.receiver-form-row {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 18px;
-}
-
-.receiver-request-item-card {
-  border: 1px solid #e2e8f0;
-  border-radius: 10px;
-  padding: 20px;
-  margin-bottom: 18px;
-  background: #f8fafc;
-}
-
-.receiver-request-item-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 18px;
-}
-
-.receiver-request-item-header h3 {
-  font-size: 15px;
-  font-weight: 600;
-  color: #1e293b;
-  margin: 0;
-}
-
-.receiver-add-item-btn {
-  background: #eef2ff;
-  color: #3156a4;
-  border: 1px solid #c7d2fe;
-  padding: 10px 16px;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: 0.2s ease;
-}
-
-.receiver-add-item-btn:hover {
-  background: #e0e7ff;
-}
-
-.receiver-remove-item-btn {
-  border: none;
-  background: #fee2e2;
-  color: #b91c1c;
-  padding: 8px 12px;
-  border-radius: 6px;
-  cursor: pointer;
-  font-size: 13px;
-}
-
-.receiver-remove-item-btn:hover {
-  background: #fecaca;
-}
-
-.receiver-form-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 12px;
-  margin-top: 24px;
-}
-
-.receiver-form-submit-btn {
-  background: #3156a4;
-  color: white;
-  border: none;
-  padding: 12px 22px;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s ease;
-}
-
-.receiver-form-submit-btn:hover {
-  background: #244583;
-}
-
-.receiver-form-submit-btn:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.receiver-form-cancel-btn {
-  background: #ffffff;
-  color: #475569;
-  border: 1px solid #d1d5db;
-  padding: 12px 22px;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.receiver-form-message {
-  padding: 12px 16px;
-  border-radius: 8px;
-  margin-bottom: 20px;
-  font-size: 14px;
-}
-
-.receiver-form-message.error {
-  background: #fee2e2;
-  color: #991b1b;
-}
-
-.receiver-form-message.success {
-  background: #dcfce7;
-  color: #166534;
-}
-
-/* Responsive Assistance Form */
 @media (max-width: 768px) {
-  .receiver-assistance-form {
+  .receiver-panel {
     padding: 16px;
   }
-
-  .receiver-form-row {
-    grid-template-columns: 1fr;
-    gap: 0;
-  }
-
-  .receiver-form-actions {
-    flex-direction: column-reverse;
-  }
-
-  .receiver-form-submit-btn,
-  .receiver-form-cancel-btn {
-    width: 100%;
-  }
 }
 
-
-/*  
-DASHBOARD RECEIVER CREATE BUTTON PLACEMENT
-*/
 
 .receiver-dashboard-header {
   display: flex;
@@ -707,4 +339,311 @@ DASHBOARD RECEIVER CREATE BUTTON PLACEMENT
 
 .receiver-dashboard-header p {
   margin: 0;
+}
+
+/* ==============================
+   Relief receiver workspace
+================================= */
+
+.workspace-main .receiver-dashboard {
+  width: 100%;
+  max-width: none;
+  padding: 0;
+  background: transparent;
+  color: #203630;
+}
+
+.workspace-main .receiver-dashboard-header {
+  min-height: 82px;
+  margin-bottom: 24px;
+  align-items: flex-start;
+}
+
+.workspace-main .receiver-dashboard-header h1 {
+  max-width: none;
+  margin: 10px 0 8px;
+  color: #203630;
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 145%;
+}
+
+.workspace-main .receiver-dashboard-header p {
+  color: #6b7c76;
+  font-size: 14px;
+  line-height: 145%;
+}
+
+.workspace-main .receiver-stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.workspace-main .receiver-stat-card {
+  min-height: 126px;
+  border: 1px solid #e2e9e5;
+  border-left: 1px solid #e2e9e5;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: none;
+  padding: 20px 22px;
+  transition: none;
+}
+
+.workspace-main .receiver-stat-card:hover {
+  transform: none;
+  box-shadow: none;
+}
+
+.workspace-main .receiver-stat-card h3 {
+  margin: 0 0 12px;
+  color: #6b7c76;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 145%;
+}
+
+.workspace-main .receiver-stat-card h2 {
+  color: #203630;
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 145%;
+}
+
+.workspace-main .receiver-action-button {
+  min-height: 40px;
+  border: 0;
+  border-radius: 8px;
+  background: #146b59;
+  color: #fff;
+  box-shadow: none;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.workspace-main .receiver-action-button:hover {
+  background: #115947;
+}
+
+.workspace-main .receiver-recent-receipts,
+.workspace-main .receiver-panel {
+  border: 1px solid #e2e9e5;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: none;
+}
+
+.workspace-main .receiver-recent-receipts {
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+
+.workspace-main .receiver-section-header {
+  min-height: 62px;
+  border-bottom: 1px solid #e2e9e5;
+  padding: 18px 24px;
+}
+
+.workspace-main .receiver-section-header h2 {
+  color: #203630;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 145%;
+}
+
+.workspace-main .receiver-table-container th {
+  background: #f5f7f5;
+  color: #6b7c76;
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.workspace-main .receiver-table-container td {
+  color: #203630;
+  font-size: 12px;
+  border-bottom: 1px solid #e2e9e5;
+}
+
+.workspace-main .receiver-empty-state {
+  color: #6b7c76 !important;
+  padding: 40px 20px !important;
+}
+
+.workspace-main .receiver-quick-actions {
+  margin-top: 24px;
+  border: 1px solid #e2e9e5;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.workspace-main .receiver-actions-grid {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  padding: 24px;
+}
+
+.workspace-main .receiver-action-card {
+  min-height: 118px;
+  border: 1px solid #e2e9e5;
+  border-radius: 10px;
+  background: #fff;
+  color: #203630;
+  box-shadow: none;
+  font-size: 13px;
+}
+
+.workspace-main .receiver-action-card:hover {
+  border-color: #146b59;
+  box-shadow: none;
+  transform: none;
+}
+
+.workspace-main .receiver-action-icon {
+  border-radius: 8px;
+  background: #eaf3ee;
+  color: #146b59;
+}
+
+.workspace-main .receiver-panel {
+  padding: 24px;
+  box-shadow: none;
+}
+
+.workspace-main .status-badge.pending,
+.workspace-main .status-badge.cancelled,
+.workspace-main .status-pending {
+  background: #f6efdb;
+  color: #806322;
+}
+
+.workspace-main .status-badge.received,
+.workspace-main .status-badge.collected {
+  background: #eaf3ee;
+  color: #146b59;
+}
+
+.workspace-main .status-badge.preparing,
+.workspace-main .status-badge.ready-for-pickup,
+.workspace-main .status-badge.in-transit {
+  background: #f6efdb;
+  color: #806322;
+}
+
+@media (max-width: 1000px) {
+  .workspace-main .receiver-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .workspace-main .receiver-actions-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.workspace-main .receiver-verification-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 744px) 360px;
+  gap: 24px;
+}
+
+.workspace-main .receiver-verification-main,
+.workspace-main .receiver-verification-aside {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+}
+
+.workspace-main .receiver-verification-main .receiver-panel,
+.workspace-main .receiver-verification-aside .receiver-panel {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.workspace-main .receiver-verification-layout select,
+.workspace-main .receiver-verification-layout textarea {
+  width: 100%;
+  min-height: 40px;
+  border: 1px solid #e2e9e5;
+  border-radius: 7px;
+  background: #fff;
+  color: #203630;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 12px;
+  padding: 10px 12px;
+}
+
+.workspace-main .receiver-verification-layout textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+
+.workspace-main .receiver-verification-table {
+  border: 1px solid #e2e9e5;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.workspace-main .receiver-verification-head,
+.workspace-main .receiver-verification-row {
+  display: grid;
+  grid-template-columns: minmax(140px, 1.4fr) 1fr 1.2fr 0.7fr;
+  align-items: center;
+  min-height: 42px;
+  gap: 12px;
+  padding: 6px 12px;
+  color: #203630;
+  font-size: 12px;
+}
+
+.workspace-main .receiver-verification-head {
+  background: #f5f7f5;
+  color: #6b7c76;
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+}
+
+.workspace-main .receiver-verification-row {
+  border-top: 1px solid #e2e9e5;
+}
+
+.workspace-main .receiver-verification-row label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.workspace-main .receiver-verification-row input {
+  width: 88px;
+  height: 34px;
+  border: 1px solid #e2e9e5;
+  border-radius: 6px;
+  padding: 0 8px;
+  font: inherit;
+  font-size: 12px;
+}
+
+.workspace-main .receiver-confirm-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  color: #203630;
+  font-size: 12px;
+  line-height: 145%;
+}
+
+.workspace-main .receiver-confirm-check input {
+  width: 18px;
+  height: 18px;
+  margin: 1px 0 0;
+  accent-color: #146b59;
+}
+
+@media (max-width: 1100px) {
+  .workspace-main .receiver-verification-layout {
+    grid-template-columns: 1fr;
+  }
 }

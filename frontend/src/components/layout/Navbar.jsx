@@ -1,86 +1,103 @@
 
-import { NavLink } from "react-router-dom";
+import { NavLink, useLocation } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext.jsx";
 
 export default function Navbar() {
   const { user, logout } = useAuth();
+  const location = useLocation();
   const role = user?.role?.toLowerCase();
+  const roleLabel = user?.role || "";
+  const currentLocation =
+    location.pathname === "/dashboard"
+      ? "Overview"
+      : location.pathname === "/donations/create"
+        ? "New donation"
+        : location.pathname === "/donations/mine"
+          ? "My donations"
+          : "Workspace";
 
   return (
-    <header className="site-header">
-      <nav aria-label="Main navigation" className="navbar">
-        <NavLink className="brand" to="/">
-          Calamity Donation Management and Pickup Scheduling System
-        </NavLink>
-
-        <NavLink className="nav-link" end to="/">
-          Home
-        </NavLink>
-
-        {user ? (
-          <>
-            <NavLink className="nav-link" to="/dashboard">
-              Dashboard
+    <>
+      {user ? (
+        <>
+          <aside className="workspace-sidebar" aria-label="Main navigation">
+            <NavLink className="workspace-brand" to="/dashboard" aria-label="Relief home">
+              <span className="workspace-brand-mark" aria-hidden="true">
+                <span>+</span>
+              </span>
+              <span>
+                <strong>relief</strong>
+                <small>DONATION &amp; PICKUP</small>
+              </span>
             </NavLink>
 
-            {/* Receiver navigation */}
-            {role === "receiver" && (
-              <NavLink className="nav-link" to="/receiver/my-requests">
-                My Requests
-              </NavLink>
-            )}
+            <p className="workspace-menu-label">WORKSPACE</p>
+            <nav className="workspace-nav">
+              {role === "donor" && (
+                <>
+                  <NavLink to="/dashboard"><span aria-hidden="true">▦</span>Overview</NavLink>
+                  <NavLink to="/donations/create"><span aria-hidden="true">＋</span>New donation</NavLink>
+                  <NavLink to="/donations/mine"><span aria-hidden="true">▰</span>My donations</NavLink>
+                </>
+              )}
+              {role === "receiver" && (
+                <>
+                  <NavLink to="/receiver/dashboard"><span aria-hidden="true">▦</span>Overview</NavLink>
+                  <NavLink to="/receiver/verify"><span aria-hidden="true">✓</span>Verify receipts</NavLink>
+                  <NavLink to="/receiver/receipts"><span aria-hidden="true">▣</span>Receipt history</NavLink>
+                </>
+              )}
+              {role === "administrator" && (
+                <>
+                  <NavLink to="/dashboard"><span aria-hidden="true">▦</span>Overview</NavLink>
+                  <NavLink to="/admin/calamities"><span aria-hidden="true">⚑</span>Calamities</NavLink>
+                  <NavLink to="/admin/pickups"><span aria-hidden="true">▱</span>Schedule Pickups</NavLink>
+                  <NavLink to="/admin/reports"><span aria-hidden="true">▥</span>Reports</NavLink>
+                </>
+              )}
+              {role === "volunteer" && (
+                <>
+                  <NavLink to="/dashboard"><span aria-hidden="true">▦</span>Overview</NavLink>
+                  <NavLink to="/volunteer/pickups"><span aria-hidden="true">▱</span>Donation Pickups</NavLink>
+                </>
+              )}
+            </nav>
 
-            {/* Donor navigation */}
-            {role === "donor" && (
-              <NavLink className="nav-link" to="/donations/mine">
-                My Donations
-              </NavLink>
-            )}
+            <div className="workspace-sidebar-bottom">
+              <div className="workspace-help">
+                <strong>Every donation matters.</strong>
+                <p>A little help goes a long way.</p>
+                <span>View the help guide ↗</span>
+              </div>
+              <button type="button" className="workspace-signout" onClick={logout}>
+                <span aria-hidden="true">↩</span>
+                Sign out
+              </button>
+            </div>
+          </aside>
 
-            {role === "administrator" && (
-              <>
-                <NavLink className="nav-link" to="/admin/assistance-requests">
-                  Review Requests
-                </NavLink>
-                <NavLink className="nav-link" to="/admin/pickups">
-                  Schedule Pickups
-                </NavLink>
-                <NavLink className="nav-link" to="/admin/distributions">
-                  Receiving & Distribution
-                </NavLink>
-              </>
-            )}
-
-            {role === "volunteer" && (
-              <>
-                <NavLink className="nav-link" to="/volunteer/assignments">
-                  Assigned Requests
-                </NavLink>
-                <NavLink className="nav-link" to="/volunteer/pickups">
-                  Donation Pickups
-                </NavLink>
-                <NavLink className="nav-link" to="/volunteer/distributions">
-                  Distributions
-                </NavLink>
-              </>
-            )}
-
-            <button className="nav-button" onClick={logout} type="button">
-              Sign out
+          <header className="workspace-topbar">
+            <div>
+              <span>Workspace</span>
+              <b>/</b>
+              <strong>{currentLocation}</strong>
+            </div>
+            <button type="button" className="workspace-role-pill" aria-label={`${roleLabel} workspace`}>
+              {roleLabel}
+              <span aria-hidden="true">⌄</span>
             </button>
-          </>
-        ) : (
-          <>
-            <NavLink className="nav-link" to="/login">
-              Sign in
-            </NavLink>
-
-            <NavLink className="nav-link" to="/signup">
-              Sign up
-            </NavLink>
-          </>
-        )}
-      </nav>
-    </header>
+          </header>
+        </>
+      ) : (
+        <header className="site-header">
+          <nav aria-label="Main navigation" className="navbar">
+            <NavLink className="brand" to="/">Calamity Donation Management and Pickup Scheduling System</NavLink>
+            <NavLink className="nav-link" end to="/">Home</NavLink>
+            <NavLink className="nav-link" to="/login">Sign in</NavLink>
+            <NavLink className="nav-link" to="/signup">Sign up</NavLink>
+          </nav>
+        </header>
+      )}
+    </>
   );
 }

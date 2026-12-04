@@ -27,7 +27,7 @@ export default function PickupScheduling() {
       const [donationsResult, volunteersResult, transactionsResult] =
         await Promise.all([
           api.get("/transactions/eligible-donations"),
-          api.get("/assistance-requests/volunteers"),
+          api.get("/transactions/volunteers"),
           api.get("/transactions"),
         ]);
       setDonations(donationsResult.data.data || []);

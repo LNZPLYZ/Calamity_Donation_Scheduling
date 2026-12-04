@@ -14,15 +14,15 @@ import MyDonations from "../pages/dashboard/donor/MyDonations.jsx";
 import DonationForm from "../pages/dashboard/donor/DonationForm.jsx";
 
 import ReceiverDashboard from "../pages/dashboard/receiver/ReceiverDashboard.jsx";
-import MyRequests from "../pages/dashboard/receiver/MyRequests.jsx";
-import AssistanceRequestPage from "../pages/dashboard/receiver/AssistanceRequestPage.jsx";
 import CalamityManagement from "../pages/dashboard/CalamityManagement.jsx";
-import AssistanceRequestManagement from "../pages/dashboard/AssistanceRequestManagement.jsx";
-import VolunteerAssignments from "../pages/dashboard/VolunteerAssignments.jsx";
 import PickupScheduling from "../pages/dashboard/PickupScheduling.jsx";
 import VolunteerPickups from "../pages/dashboard/VolunteerPickups.jsx";
-import DistributionManagement from "../pages/dashboard/DistributionManagement.jsx";
-import VolunteerDistributions from "../pages/dashboard/VolunteerDistributions.jsx";
+import ReportPage from "../pages/dashboard/ReportPage.jsx";
+import AdminDonationReview from "../pages/dashboard/AdminDonationReview.jsx";
+import CalamitySelection from "../pages/dashboard/donor/CalamitySelection.jsx";
+import DonationReview from "../pages/dashboard/donor/DonationReview.jsx";
+import VerifyReceipts from "../pages/dashboard/receiver/VerifyReceipts.jsx";
+import ReceiptHistory from "../pages/dashboard/receiver/ReceiptHistory.jsx";
 
 
 export default function AppRoutes() {
@@ -38,28 +38,29 @@ export default function AppRoutes() {
           <Route path="dashboard" element={<DashboardPage />} />
 
           <Route element={<RoleProtectedRoute allowedRoles={["Donor"]} />}>
-            <Route path="donations/create" element={<DonationForm />} />
+            <Route path="donations/create" element={<CalamitySelection />} />
+            <Route path="donations/create/details" element={<DonationForm />} />
+            <Route path="donations/review" element={<DonationReview />} />
             <Route path="donations/mine" element={<MyDonations />} />
             <Route path="donations/:id/edit" element={<DonationForm />} />
           </Route>
 
           <Route element={<RoleProtectedRoute allowedRoles={["Receiver"]} />}>
             <Route path="receiver/dashboard" element={<ReceiverDashboard />} />
-            <Route path="receiver/my-requests" element={<MyRequests />} />
-            <Route path="receiver/request" element={<AssistanceRequestPage />} />
+            <Route path="receiver/verify" element={<VerifyReceipts />} />
+            <Route path="receiver/receipts" element={<ReceiptHistory />} />
+            <Route path="receiver/receipts/:id" element={<ReceiptHistory />} />
           </Route>
 
           <Route element={<RoleProtectedRoute allowedRoles={["Administrator"]} />}>
             <Route path="admin/calamities" element={<CalamityManagement />} />
-            <Route path="admin/assistance-requests" element={<AssistanceRequestManagement />} />
             <Route path="admin/pickups" element={<PickupScheduling />} />
-            <Route path="admin/distributions" element={<DistributionManagement />} />
+            <Route path="admin/reports" element={<ReportPage />} />
+            <Route path="admin/donations/:id/review" element={<AdminDonationReview />} />
           </Route>
 
           <Route element={<RoleProtectedRoute allowedRoles={["Volunteer"]} />}>
-            <Route path="volunteer/assignments" element={<VolunteerAssignments />} />
             <Route path="volunteer/pickups" element={<VolunteerPickups />} />
-            <Route path="volunteer/distributions" element={<VolunteerDistributions />} />
           </Route>
         </Route>
 

@@ -1,10 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import Button from '../components/common/Button.jsx';
 import ErrorMessage from '../components/common/ErrorMessage.jsx';
-import Form from '../components/common/Form.jsx';
-import InputField from '../components/common/InputField.jsx';
-import PageContainer from '../components/common/PageContainer.jsx';
+import AuthLayout from '../components/layout/AuthLayout.jsx';
 import api from '../services/api.js';
 
 const initialForm = {
@@ -19,6 +16,7 @@ export default function SignupPage() {
   const [form, setForm] = useState(initialForm);
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const navigate = useNavigate();
 
   function updateField(event) {
@@ -46,48 +44,70 @@ export default function SignupPage() {
   }
 
   return (
-    <PageContainer>
-      <section className="auth-card">
-        <p className="eyebrow">Create an account</p>
+    <AuthLayout>
+      <section className="auth-signup-content">
+        <p className="auth-eyebrow">Create an account</p>
         <h1>Sign up</h1>
         <ErrorMessage message={error} />
-        <Form onSubmit={handleSubmit}>
-          <InputField
-            autoComplete="given-name"
-            label="First name"
-            name="first_name"
-            onChange={updateField}
-            required
-            value={form.first_name}
-          />
-          <InputField
-            autoComplete="family-name"
-            label="Last name"
-            name="last_name"
-            onChange={updateField}
-            required
-            value={form.last_name}
-          />
-          <InputField
-            autoComplete="email"
-            label="Email"
-            name="email"
-            onChange={updateField}
-            required
-            type="email"
-            value={form.email}
-          />
-          <InputField
-            autoComplete="new-password"
-            label="Password (at least 8 characters)"
-            minLength={8}
-            name="password"
-            onChange={updateField}
-            required
-            type="password"
-            value={form.password}
-          />
-          <div className="input-field">
+        <form className="auth-form auth-signup-form" onSubmit={handleSubmit}>
+          <div className="auth-field">
+            <label htmlFor="first_name">First name</label>
+            <input
+              id="first_name"
+              autoComplete="given-name"
+              name="first_name"
+              onChange={updateField}
+              required
+              value={form.first_name}
+            />
+          </div>
+          <div className="auth-field">
+            <label htmlFor="last_name">Last name</label>
+            <input
+              id="last_name"
+              autoComplete="family-name"
+              name="last_name"
+              onChange={updateField}
+              required
+              value={form.last_name}
+            />
+          </div>
+          <div className="auth-field">
+            <label htmlFor="email">Email</label>
+            <input
+              id="email"
+              autoComplete="email"
+              name="email"
+              onChange={updateField}
+              required
+              type="email"
+              value={form.email}
+            />
+          </div>
+          <div className="auth-field">
+            <label htmlFor="password">Password (at least 8 characters)</label>
+            <div className="auth-password-wrap">
+              <input
+                id="password"
+                autoComplete="new-password"
+                minLength={8}
+                name="password"
+                onChange={updateField}
+                required
+                type={showPassword ? 'text' : 'password'}
+                value={form.password}
+              />
+              <button
+                className="auth-password-toggle"
+                type="button"
+                onClick={() => setShowPassword((visible) => !visible)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? 'Hide' : 'Show'}
+              </button>
+            </div>
+          </div>
+          <div className="auth-field">
             <label htmlFor="role">Account type</label>
             <select
               id="role"
@@ -100,14 +120,15 @@ export default function SignupPage() {
               <option value="Receiver">Receiver</option>
             </select>
           </div>
-          <Button disabled={submitting} type="submit">
+          <button className="auth-submit-button" disabled={submitting} type="submit">
             {submitting ? 'Creating account...' : 'Create account'}
-          </Button>
-        </Form>
+            {!submitting && <span aria-hidden="true"> →</span>}
+          </button>
+        </form>
         <p className="auth-footnote">
           Already registered? <Link to="/login">Sign in</Link>
         </p>
       </section>
-    </PageContainer>
+    </AuthLayout>
   );
 }

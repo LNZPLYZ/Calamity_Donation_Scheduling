@@ -4,11 +4,11 @@ import { authorizeRoles } from "../middleware/authorizeRoles.js";
 import {
   cancelPickup,
   confirmDonationReceived,
-  createDistribution,
+  listActiveVolunteers,
   listEligibleDonations,
-  listDistributionOptions,
-  listMyDistributions,
   listMyPickupTransactions,
+  listReceivingQueue,
+  listReceiptHistory,
   listTransactions,
   reschedulePickup,
   schedulePickup,
@@ -24,16 +24,10 @@ router.get(
   listMyPickupTransactions,
 );
 router.get(
-  "/my-distributions",
-  authenticate,
-  authorizeRoles("Receiver"),
-  listMyDistributions,
-);
-router.get(
-  "/distribution-options",
+  "/volunteers",
   authenticate,
   authorizeRoles("Administrator"),
-  listDistributionOptions,
+  listActiveVolunteers,
 );
 router.get(
   "/eligible-donations",
@@ -53,17 +47,23 @@ router.post(
   authorizeRoles("Administrator"),
   schedulePickup,
 );
+router.get(
+  "/receiving-queue",
+  authenticate,
+  authorizeRoles("Receiver"),
+  listReceivingQueue,
+);
+router.get(
+  "/receipts",
+  authenticate,
+  authorizeRoles("Receiver"),
+  listReceiptHistory,
+);
 router.post(
   "/donations/:donationId/receive",
   authenticate,
-  authorizeRoles("Administrator"),
+  authorizeRoles("Receiver", "Administrator"),
   confirmDonationReceived,
-);
-router.post(
-  "/distributions",
-  authenticate,
-  authorizeRoles("Administrator"),
-  createDistribution,
 );
 router.patch(
   "/:id/schedule",

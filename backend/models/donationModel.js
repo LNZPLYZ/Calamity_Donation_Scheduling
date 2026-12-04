@@ -49,7 +49,6 @@ const donationSchema = new mongoose.Schema(
     },
 
     remarks: { type: String, trim: true },
-    distribution_revision: { type: Number, default: 0, select: false },
   },
   {
     // Keep the MongoDB collection name and timestamp field names consistent with the data model.

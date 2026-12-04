@@ -42,9 +42,9 @@ export default function VolunteerPickups() {
 
   return (
     <main className="page-container">
-      <div className="page-header">
+      <div className="volunteer-page-header">
         <div>
-          <p className="eyebrow">Volunteer</p>
+          <p className="eyebrow">My assignments / Pickup details</p>
           <h1>Assigned Donation Pickups</h1>
           <p>Start collection when you arrive, then record completion.</p>
         </div>

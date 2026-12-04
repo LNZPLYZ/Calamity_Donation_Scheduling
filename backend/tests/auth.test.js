@@ -44,6 +44,18 @@ test("public signup rejects Administrator and injected fields", () => {
   );
 });
 
+test("public signup accepts Receiver accounts", () => {
+  const signupData = validateSignup({
+    first_name: "Taylor",
+    last_name: "Example",
+    email: "taylor@example.test",
+    password: "SamplePass123!",
+    role: USER_ROLES.RECEIVER,
+  });
+
+  assert.equal(signupData.role, USER_ROLES.RECEIVER);
+});
+
 test("signup rejects invalid email and short passwords", () => {
   assert.throws(
     () =>

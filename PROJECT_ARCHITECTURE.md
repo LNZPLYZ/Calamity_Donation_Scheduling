@@ -12,7 +12,7 @@ This project is a MERN-style web application that uses:
 - bcrypt for password hashing
 - JSON Web Tokens (JWT) for authentication
 
-The project currently implements public signup and login, JWT session restoration, role-protected frontend pages, donation management, administrator-managed calamity records, assistance-request review, pickup scheduling, and item-level receiving and distribution workflows.
+The project currently implements public signup and login, JWT session restoration, role-protected frontend pages, donation management, administrator-managed calamity records, pickup scheduling, volunteer pickup assignments, and receiver verification and receipt history.
 
 It is also a starter project: several data models and folders exist, but not every planned feature has a route, controller, or frontend page.
 
@@ -41,7 +41,6 @@ MERN_CLEAN/
 │   │
 │   ├── controllers/
 │   │   ├── authController.js
-│   │   ├── assistanceRequestController.js
 │   │   ├── calamityController.js
 │   │   ├── donationController.js
 │   │   ├── healthController.js
@@ -61,7 +60,6 @@ MERN_CLEAN/
 │   │   └── transactionModel.js
 │   │
 │   ├── routes/
-│   │   ├── assistanceRequestRoute.js
 │   │   ├── authRoutes.js
 │   │   ├── calamityRoutes.js
 │   │   ├── donationRoutes.js
@@ -75,7 +73,7 @@ MERN_CLEAN/
 │   │   ├── auth.test.js
 │   │   ├── auth.integration.test.js
 │   │   ├── authorizeRoles.test.js
-│   │   └── distributionController.test.js
+│   │   └── transactionController.test.js
 │   │
 │   └── utils/
 │       ├── authToken.js
@@ -216,11 +214,11 @@ The routes in `frontend/src/routes/AppRoutes.jsx` are:
 | `/signup` | Signup | Public |
 | `/login` | Login | Public |
 | `/dashboard` | Dashboard | Frontend login required |
-| `/admin/distributions` | Receiving and distribution management | Administrator |
 | `/admin/pickups` | Donation pickup scheduling | Administrator |
-| `/volunteer/distributions` | Assigned deliveries | Volunteer |
 | `/volunteer/pickups` | Assigned pickups | Volunteer |
-| `/receiver/my-requests` | Requests and delivery tracking | Receiver |
+| `/receiver/dashboard` | Receiving overview | Receiver |
+| `/receiver/verify` | Verify collected donations | Receiver |
+| `/receiver/receipts` | Receipt history | Receiver |
 | `*` | Not Found | Public |
 
 `ProtectedRoute.jsx` redirects unauthenticated browser users to `/login`. This is a frontend display check and does not replace backend authentication.
@@ -540,11 +538,11 @@ No donation-item route or controller is currently implemented.
 
 ### Transaction model
 
-The transaction model records pickup, receiving, and distribution history. Administrators schedule or reschedule pickups and assign active volunteers. Volunteers change pickup transactions from `Scheduled` to `In Progress` and then `Completed`; completion changes the linked donation status to `Collected`.
+The transaction model records pickup and receiving history. Administrators schedule or reschedule pickups and assign active volunteers. Volunteers change pickup transactions from `Scheduled` to `In Progress` and then `Completed`; completion changes the linked donation status to `Collected`.
 
-Administrators confirm receipt of collected donations, which changes donation status to `Received`. They can then allocate received donation-item quantities to approved assistance-request items and schedule delivery with a volunteer. Allocations require matching category and unit, and active or completed distributions reserve stock and requested quantities. Volunteers update delivery progress. On completion, fulfilled quantities and request status are recalculated from completed distribution transactions. Cancelling a scheduled pickup returns the donation to `Pending`; cancelling a scheduled distribution releases its allocations.
+Receivers verify the actual quantities in collected donations and confirm receipt, which changes donation status to `Received` and creates a receipt record. Cancelling a scheduled pickup returns the donation to `Pending`.
 
-The API is mounted at `/api/transactions`. Donors can read pickup history, receivers can read their distribution history, administrators manage pickup and distribution schedules, and volunteers can read and update their assigned work.
+The API is mounted at `/api/transactions`. Donors can read pickup history, receivers can read the receiving queue and receipt history, administrators manage pickup schedules, and volunteers can read and update their assigned pickups.
 
 ## 12. Existing Features
 
@@ -566,14 +564,10 @@ The API is mounted at `/api/transactions`. Donors can read pickup history, recei
 - Administrator-only role update endpoint
 - Donation create, read, update, and delete endpoints
 - Administrator-only calamity management and public calamity listing
-- Receiver assistance request submission and history
-- Administrator request approval/rejection with volunteer assignment
-- Assigned-volunteer fulfillment progress and receiver-visible updates
 - Administrator pickup scheduling, volunteer assignment, and rescheduling
 - Volunteer pickup status progression and donor pickup tracking
-- Administrator confirmation of received donations
-- Item-level distribution allocations with stock/request quantity safeguards
-- Volunteer delivery status updates and receiver-visible fulfillment totals
+- Receiver confirmation of collected donations with actual item quantities
+- Receiver receipt history
 - Mongoose validation
 - Request logging
 - Central JSON error responses
@@ -608,9 +602,8 @@ The environment example files should not contain real credentials.
 
 ### Donation and fulfillment limitations
 
-- Item quantities must match by category and unit; unit conversion and substitutions are not supported.
-- Inventory is modeled from received donation items; warehouse locations and stock transfers are not tracked.
-- Distribution tracking does not handle returns, failed delivery attempts, or partial quantities delivered on one transaction line.
+- There is no post-receipt allocation or delivery workflow.
+- Warehouse locations and stock transfers are not tracked.
 
 ### Project structure limitations
 

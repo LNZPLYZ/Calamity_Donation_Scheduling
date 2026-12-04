@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
 import api from "../../../services/api.js";
 
 const itemCategories = [
@@ -28,24 +28,37 @@ const createEmptyItem = () => ({
 
 export default function DonationForm() {
   const navigate = useNavigate();
+  const location = useLocation();
   const { id } = useParams();
   const isEditing = Boolean(id);
 
   const [submitting, setSubmitting] = useState(false);
+  const locationCalamityId = location.state?.calamity_id || "";
+  const draft = location.state?.draft;
 
   const [donation, setDonation] = useState({
-    calamity_id: "",
-    donation_date: new Date().toLocaleDateString("en-CA"),
-    pickup_house_number: "",
-    pickup_street: "",
-    pickup_barangay: "",
-    pickup_city_municipality: "",
-    pickup_province: "",
-    pickup_postal_code: "",
-    remarks: "",
+    calamity_id: draft?.calamity_id || locationCalamityId,
+    donation_date: draft?.donation_date || new Date().toLocaleDateString("en-CA"),
+    pickup_house_number: draft?.pickup_house_number || "",
+    pickup_street: draft?.pickup_street || "",
+    pickup_barangay: draft?.pickup_barangay || "",
+    pickup_city_municipality: draft?.pickup_city_municipality || "",
+    pickup_province: draft?.pickup_province || "",
+    pickup_postal_code: draft?.pickup_postal_code || "",
+    remarks: draft?.remarks || "",
   });
 
-  const [items, setItems] = useState([createEmptyItem()]);
+  const [items, setItems] = useState(
+    draft?.items?.length
+      ? draft.items.map((item) => ({
+          item_name: item.item_name || "",
+          category: item.category || "",
+          quantity: item.quantity ?? "",
+          unit: item.unit || "",
+          item_condition: item.item_condition || "",
+        }))
+      : [createEmptyItem()],
+  );
   const [message, setMessage] = useState("");
   const [loadingDonation, setLoadingDonation] = useState(false);
   const [calamities, setCalamities] = useState([]);
@@ -174,6 +187,12 @@ export default function DonationForm() {
         })),
       };
 
+      if (!isEditing) {
+        navigate("/donations/review", { state: { payload, calamities } });
+        setSubmitting(false);
+        return;
+      }
+
       const { data } = isEditing
         ? await api.put(`/donations/${id}`, payload)
         : await api.post("/donations", payload);
@@ -206,6 +225,18 @@ export default function DonationForm() {
       </div>
     );
   }
+
+  const selectedCalamity = calamities.find(
+    (calamity) => calamity._id === donation.calamity_id,
+  );
+
+  const summaryAddress = [
+    donation.pickup_house_number,
+    donation.pickup_street,
+    donation.pickup_barangay,
+    donation.pickup_city_municipality,
+  ].filter(Boolean).join(", ");
+
   return (
     <div className="page-container donation-form-page">
       <div className="donation-form-header">
@@ -226,6 +257,21 @@ export default function DonationForm() {
         >
           Back
         </button>
+      </div>
+
+      <div className="donation-progress" aria-label="Donation form progress">
+        <div className="donation-progress-step active">
+          <span>1</span>
+          <strong>Donation details</strong>
+        </div>
+        <div className="donation-progress-step">
+          <span>2</span>
+          <strong>Pickup request</strong>
+        </div>
+        <div className="donation-progress-step">
+          <span>3</span>
+          <strong>Review &amp; submit</strong>
+        </div>
       </div>
 
       <form className="donation-form" onSubmit={handleSubmit}>
@@ -501,6 +547,49 @@ export default function DonationForm() {
             </div>
           </div>
         </section>
+
+        <aside className="donation-summary-aside" aria-label="Donation summary">
+          <section className="donation-summary-card">
+            <h2>Your donation, at a glance</h2>
+            <p className="donation-summary-label">Related calamity</p>
+            <strong>
+              {selectedCalamity?.calamity_name || "Not selected"}
+            </strong>
+
+            <p className="donation-summary-label">Items</p>
+            <div className="donation-summary-items">
+              {items.map((item, index) => (
+                <div key={index}>
+                  <span>{item.item_name || `Item ${index + 1}`}</span>
+                  <strong>
+                    {item.quantity || "0"} {item.unit || ""}
+                  </strong>
+                </div>
+              ))}
+            </div>
+
+            <p className="donation-summary-label">Pickup address</p>
+            <strong>{summaryAddress || "Not provided"}</strong>
+          </section>
+
+          <section className="donation-next-card">
+            <h2>What happens next?</h2>
+            <ol>
+              <li>
+                <span>1</span>
+                <strong>We review your request</strong>
+              </li>
+              <li>
+                <span>2</span>
+                <strong>A volunteer collects your goods</strong>
+              </li>
+              <li>
+                <span>3</span>
+                <strong>A receiver verifies your donation</strong>
+              </li>
+            </ol>
+          </section>
+        </aside>
 
         {/* Form Submission */}
         <div className="donation-form-actions">
