@@ -61,3 +61,24 @@ test("authorizeRoles continues for a permitted role", () => {
   assert.equal(continued, true);
   assert.equal(response.body, null);
 });
+
+test("Administrator is permitted when shared role access is granted", () => {
+  const response = mockResponse();
+  let continued = false;
+
+  authorizeRoles(
+    USER_ROLES.DONOR,
+    USER_ROLES.VOLUNTEER,
+    USER_ROLES.RECEIVER,
+    USER_ROLES.ADMINISTRATOR,
+  )(
+    { user: { role: USER_ROLES.ADMINISTRATOR } },
+    response,
+    () => {
+      continued = true;
+    },
+  );
+
+  assert.equal(continued, true);
+  assert.equal(response.statusCode, 200);
+});

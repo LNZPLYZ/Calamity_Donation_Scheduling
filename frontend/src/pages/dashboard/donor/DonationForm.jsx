@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import api from "../../../services/api.js";
+import { useAuth } from "../../../context/AuthContext.jsx";
 
 const itemCategories = [
   "Food",
@@ -14,7 +15,6 @@ const itemCategories = [
   "Emergency Supplies",
   "Education Supplies",
   "Livelihood Supplies",
-  "Financial Assistance",
   "Other",
 ];
 
@@ -28,9 +28,11 @@ const createEmptyItem = () => ({
 
 export default function DonationForm() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const location = useLocation();
   const { id } = useParams();
   const isEditing = Boolean(id);
+  const isAdministrator = user?.role === "Administrator";
 
   const [submitting, setSubmitting] = useState(false);
   const locationCalamityId = location.state?.calamity_id || "";
@@ -83,12 +85,12 @@ export default function DonationForm() {
       setLoadingDonation(true);
 
       try {
-        const { data } = await api.get("/donations/mine");
-
-        const donations = data.data;
-        const existingDonation = donations.find(
-          (donation) => donation._id === id,
-        );
+        const { data } = isAdministrator
+          ? await api.get(`/donations/${id}`)
+          : await api.get("/donations/mine");
+        const existingDonation = isAdministrator
+          ? data.data
+          : data.data.find((donation) => donation._id === id);
 
         if (!existingDonation) {
           setMessage("Donation not found.");
@@ -137,7 +139,7 @@ export default function DonationForm() {
     };
 
     fetchDonation();
-  }, [id, isEditing]);
+  }, [id, isEditing, isAdministrator]);
 
   // Update donation information
   const handleDonationChange = (e) => {

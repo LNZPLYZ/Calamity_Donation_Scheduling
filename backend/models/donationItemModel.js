@@ -34,7 +34,6 @@ const donationItemSchema = new mongoose.Schema(
         "Emergency Supplies",
         "Education Supplies",
         "Livelihood Supplies",
-        "Financial Assistance",
         "Other",
       ],
     },

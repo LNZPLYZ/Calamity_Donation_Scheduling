@@ -43,7 +43,7 @@ const transactionSchema = new mongoose.Schema(
         },
         item_name: { type: String, required: true, trim: true },
         category: { type: String, required: true, trim: true },
-        quantity: { type: Number, required: true, min: 0.000001 },
+        quantity: { type: Number, required: true, min: 0 },
         unit: { type: String, required: true, trim: true },
       },
     ],

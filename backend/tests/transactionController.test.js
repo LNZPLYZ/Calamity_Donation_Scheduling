@@ -1,9 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  buildPickupStatusFilter,
   validatePickupSchedulePayload,
   validatePickupStatusPayload,
 } from "../controllers/transactionController.js";
+import { USER_ROLES } from "../config/roles.js";
 
 test("pickup scheduling requires a donation, volunteer, and future schedule", () => {
   assert.throws(
@@ -48,5 +50,35 @@ test("volunteers can only request valid pickup progress states", () => {
   assert.throws(
     () => validatePickupStatusPayload({ status: "Completed", user_id: "USR-1" }),
     /Provide only a status field/,
+  );
+});
+
+test("administrator status updates do not replace volunteer assignment", () => {
+  assert.deepEqual(
+    buildPickupStatusFilter({
+      transactionId: "TRX_1",
+      userId: "USR_ADMIN",
+      role: USER_ROLES.ADMINISTRATOR,
+      expectedStatus: "Scheduled",
+    }),
+    {
+      _id: "TRX_1",
+      transaction_type: "Pickup",
+      transaction_status: "Scheduled",
+    },
+  );
+  assert.deepEqual(
+    buildPickupStatusFilter({
+      transactionId: "TRX_1",
+      userId: "USR_VOLUNTEER",
+      role: USER_ROLES.VOLUNTEER,
+      expectedStatus: "Scheduled",
+    }),
+    {
+      _id: "TRX_1",
+      user_id: "USR_VOLUNTEER",
+      transaction_type: "Pickup",
+      transaction_status: "Scheduled",
+    },
   );
 });

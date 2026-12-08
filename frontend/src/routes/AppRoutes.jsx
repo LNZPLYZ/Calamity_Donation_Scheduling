@@ -23,6 +23,7 @@ import CalamitySelection from "../pages/dashboard/donor/CalamitySelection.jsx";
 import DonationReview from "../pages/dashboard/donor/DonationReview.jsx";
 import VerifyReceipts from "../pages/dashboard/receiver/VerifyReceipts.jsx";
 import ReceiptHistory from "../pages/dashboard/receiver/ReceiptHistory.jsx";
+import AdminUserManagement from "../pages/dashboard/AdminUserManagement.jsx";
 
 
 export default function AppRoutes() {
@@ -37,7 +38,7 @@ export default function AppRoutes() {
         <Route element={<ProtectedRoute />}>
           <Route path="dashboard" element={<DashboardPage />} />
 
-          <Route element={<RoleProtectedRoute allowedRoles={["Donor"]} />}>
+          <Route element={<RoleProtectedRoute allowedRoles={["Donor", "Administrator"]} />}>
             <Route path="donations/create" element={<CalamitySelection />} />
             <Route path="donations/create/details" element={<DonationForm />} />
             <Route path="donations/review" element={<DonationReview />} />
@@ -45,7 +46,7 @@ export default function AppRoutes() {
             <Route path="donations/:id/edit" element={<DonationForm />} />
           </Route>
 
-          <Route element={<RoleProtectedRoute allowedRoles={["Receiver"]} />}>
+          <Route element={<RoleProtectedRoute allowedRoles={["Receiver", "Administrator"]} />}>
             <Route path="receiver/dashboard" element={<ReceiverDashboard />} />
             <Route path="receiver/verify" element={<VerifyReceipts />} />
             <Route path="receiver/receipts" element={<ReceiptHistory />} />
@@ -54,12 +55,16 @@ export default function AppRoutes() {
 
           <Route element={<RoleProtectedRoute allowedRoles={["Administrator"]} />}>
             <Route path="admin/calamities" element={<CalamityManagement />} />
+            <Route path="admin/donations" element={<MyDonations adminAll />} />
+            <Route path="admin/donations/mine" element={<MyDonations />} />
+            <Route path="admin/donations/:id/edit" element={<DonationForm />} />
             <Route path="admin/pickups" element={<PickupScheduling />} />
             <Route path="admin/reports" element={<ReportPage />} />
+            <Route path="admin/users" element={<AdminUserManagement />} />
             <Route path="admin/donations/:id/review" element={<AdminDonationReview />} />
           </Route>
 
-          <Route element={<RoleProtectedRoute allowedRoles={["Volunteer"]} />}>
+          <Route element={<RoleProtectedRoute allowedRoles={["Volunteer", "Administrator"]} />}>
             <Route path="volunteer/pickups" element={<VolunteerPickups />} />
           </Route>
         </Route>

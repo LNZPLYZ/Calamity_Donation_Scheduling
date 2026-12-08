@@ -14,7 +14,19 @@ export default function Navbar() {
         ? "New donation"
         : location.pathname === "/donations/mine"
           ? "My donations"
-          : "Workspace";
+          : location.pathname === "/admin/donations"
+            ? "All donations"
+            : location.pathname === "/admin/users"
+              ? "Users & roles"
+              : location.pathname === "/volunteer/pickups"
+                ? "Pickup tasks"
+                : location.pathname === "/receiver/dashboard"
+                  ? "Receiving queue"
+                  : location.pathname.startsWith("/receiver/verify")
+                    ? "Verify receipt"
+                    : location.pathname.startsWith("/receiver/receipts")
+                      ? "Receipt history"
+                      : "Workspace";
 
   return (
     <>
@@ -50,8 +62,16 @@ export default function Navbar() {
               {role === "administrator" && (
                 <>
                   <NavLink to="/dashboard"><span aria-hidden="true">▦</span>Overview</NavLink>
+                  <NavLink to="/admin/users"><span aria-hidden="true">♙</span>Users &amp; roles</NavLink>
                   <NavLink to="/admin/calamities"><span aria-hidden="true">⚑</span>Calamities</NavLink>
+                  <NavLink to="/admin/donations"><span aria-hidden="true">▰</span>All donations</NavLink>
+                  <NavLink to="/admin/donations/mine"><span aria-hidden="true">▣</span>My donations</NavLink>
+                  <NavLink to="/donations/create"><span aria-hidden="true">＋</span>New donation</NavLink>
                   <NavLink to="/admin/pickups"><span aria-hidden="true">▱</span>Schedule Pickups</NavLink>
+                  <NavLink to="/volunteer/pickups"><span aria-hidden="true">↗</span>Pickup tasks</NavLink>
+                  <NavLink to="/receiver/dashboard"><span aria-hidden="true">✓</span>Receiving queue</NavLink>
+                  <NavLink to="/receiver/verify"><span aria-hidden="true">✓</span>Verify receipt</NavLink>
+                  <NavLink to="/receiver/receipts"><span aria-hidden="true">▣</span>Receipt history</NavLink>
                   <NavLink to="/admin/reports"><span aria-hidden="true">▥</span>Reports</NavLink>
                 </>
               )}
@@ -64,11 +84,6 @@ export default function Navbar() {
             </nav>
 
             <div className="workspace-sidebar-bottom">
-              <div className="workspace-help">
-                <strong>Every donation matters.</strong>
-                <p>A little help goes a long way.</p>
-                <span>View the help guide ↗</span>
-              </div>
               <button type="button" className="workspace-signout" onClick={logout}>
                 <span aria-hidden="true">↩</span>
                 Sign out
@@ -82,10 +97,9 @@ export default function Navbar() {
               <b>/</b>
               <strong>{currentLocation}</strong>
             </div>
-            <button type="button" className="workspace-role-pill" aria-label={`${roleLabel} workspace`}>
+            <div className="workspace-role-pill" aria-label={`${roleLabel} workspace`}>
               {roleLabel}
-              <span aria-hidden="true">⌄</span>
-            </button>
+            </div>
           </header>
         </>
       ) : (

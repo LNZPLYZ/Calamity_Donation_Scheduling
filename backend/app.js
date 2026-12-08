@@ -9,6 +9,7 @@ import authRoutes from './routes/authRoutes.js';
 import healthRoutes from './routes/healthRoutes.js';
 import calamityRoutes from './routes/calamityRoutes.js';
 import transactionRoutes from './routes/transactionRoutes.js';
+import reportRoutes from './routes/reportRoutes.js';
 
 const app = express();
 
@@ -25,6 +26,7 @@ app.use('/api/donations', donationRoutes);
 app.use('/api/health', healthRoutes);
 app.use('/api/calamities', calamityRoutes);
 app.use('/api/transactions', transactionRoutes);
+app.use('/api/reports', reportRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

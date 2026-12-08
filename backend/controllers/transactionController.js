@@ -66,6 +66,20 @@ export function validatePickupStatusPayload(body) {
   return body.status;
 }
 
+export function buildPickupStatusFilter({
+  transactionId,
+  userId,
+  role,
+  expectedStatus,
+}) {
+  return {
+    _id: transactionId,
+    ...(role === "Administrator" ? {} : { user_id: userId }),
+    transaction_type: "Pickup",
+    transaction_status: expectedStatus,
+  };
+}
+
 async function loadTransaction(transactionId) {
   return Transaction.findById(transactionId)
     .populate({
@@ -81,13 +95,14 @@ async function attachDonationItems(donations) {
   const items = await DonationItem.find({ donation_id: { $in: donationIds } });
   const itemsByDonation = new Map();
   for (const item of items) {
-    const list = itemsByDonation.get(item.donation_id) || [];
+    const donationId = item.donation_id.toString();
+    const list = itemsByDonation.get(donationId) || [];
     list.push(item);
-    itemsByDonation.set(item.donation_id, list);
+    itemsByDonation.set(donationId, list);
   }
   return donations.map((donation) => ({
     ...donation.toObject(),
-    items: itemsByDonation.get(donation._id) || [],
+    items: itemsByDonation.get(donation._id.toString()) || [],
   }));
 }
 
@@ -494,12 +509,12 @@ export async function updatePickupStatus(req, res, next) {
     await session.withTransaction(async () => {
       const expectedStatus = status === "In Progress" ? "Scheduled" : "In Progress";
       updated = await Transaction.findOneAndUpdate(
-        {
-          _id: req.params.id,
-          user_id: req.user.id,
-          transaction_type: "Pickup",
-          transaction_status: expectedStatus,
-        },
+        buildPickupStatusFilter({
+          transactionId: req.params.id,
+          userId: req.user.id,
+          role: req.user.role,
+          expectedStatus,
+        }),
         {
           $set: {
             transaction_status: status,
@@ -519,7 +534,10 @@ export async function updatePickupStatus(req, res, next) {
         ) {
           throw requestError("Pickup transaction not found", 404);
         }
-        if (existing.user_id !== req.user.id) {
+        if (
+          req.user.role !== "Administrator" &&
+          existing.user_id.toString() !== req.user.id
+        ) {
           throw requestError("This pickup is not assigned to you", 403);
         }
         throw requestError(

@@ -73,6 +73,50 @@ export function validateSignup(body) {
   return { first_name: firstName, last_name: lastName, email, password, role };
 }
 
+export function validateRoleUpdate({ targetUserId, currentUserId, role }) {
+  if (!ALL_USER_ROLES.includes(role)) {
+    throw requestError('Role must be Administrator, Donor, Volunteer, or Receiver');
+  }
+
+  if (targetUserId === currentUserId) {
+    throw requestError("Administrators cannot change their own role", 409);
+  }
+
+  return role;
+}
+
+export function validateAccountStatusChange({
+  targetUserId,
+  currentUserId,
+  targetRole,
+  targetStatus,
+  activeAdministratorCount,
+  requestedStatus,
+}) {
+  if (!targetUserId || typeof targetUserId !== 'string') {
+    throw requestError('Valid user ID is required');
+  }
+
+  if (targetUserId === currentUserId && requestedStatus === 'Inactive') {
+    throw requestError('Administrators cannot deactivate their own account', 409);
+  }
+
+  if (!['Active', 'Inactive'].includes(requestedStatus)) {
+    throw requestError('Account status must be Active or Inactive');
+  }
+
+  if (
+    requestedStatus === 'Inactive' &&
+    targetRole === USER_ROLES.ADMINISTRATOR &&
+    targetStatus === 'Active' &&
+    activeAdministratorCount <= 1
+  ) {
+    throw requestError('The last active Administrator account cannot be deactivated', 409);
+  }
+
+  return requestedStatus;
+}
+
 export async function signup(req, res, next) {
   try {
     const signupData = validateSignup(req.body);
@@ -148,6 +192,22 @@ export function getCurrentUser(req, res) {
   });
 }
 
+export async function listUsers(_req, res, next) {
+  try {
+    const users = await User.find()
+      .select("_id first_name last_name email role account_status created_at")
+      .sort({ created_at: -1 });
+
+    res.status(200).json({
+      success: true,
+      message: "Users retrieved successfully",
+      data: users,
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
 export async function updateUserRole(req, res, next) {
   try {
     if (
@@ -159,9 +219,11 @@ export async function updateUserRole(req, res, next) {
       throw requestError('Provide only a role field');
     }
 
-    if (!ALL_USER_ROLES.includes(req.body.role)) {
-      throw requestError('Role must be Administrator, Donor, Volunteer, or Receiver');
-    }
+    validateRoleUpdate({
+      targetUserId: req.params.id,
+      currentUserId: req.user.id,
+      role: req.body.role,
+    });
 
     // The route restricts this operation to Administrators before it reaches this controller.
     const user = await User.findByIdAndUpdate(
@@ -185,4 +247,71 @@ export async function updateUserRole(req, res, next) {
   } catch (error) {
     next(error);
   }
+}
+
+async function setAccountStatus(req, res, next, requestedStatus) {
+  try {
+    const targetUser = await User.findById(req.params.id);
+    if (!targetUser) {
+      return res.status(404).json({
+        success: false,
+        message: 'User not found',
+      });
+    }
+
+    const activeAdministratorCount = await User.countDocuments({
+      role: USER_ROLES.ADMINISTRATOR,
+      account_status: 'Active',
+    });
+
+    validateAccountStatusChange({
+      targetUserId: req.params.id,
+      currentUserId: req.user.id,
+      targetRole: targetUser.role,
+      targetStatus: targetUser.account_status,
+      activeAdministratorCount,
+      requestedStatus,
+    });
+
+    if (targetUser.account_status === requestedStatus) {
+      return res.status(200).json({
+        success: true,
+        message: `Account is already ${requestedStatus.toLowerCase()}`,
+        data: {
+          id: targetUser._id,
+          first_name: targetUser.first_name,
+          last_name: targetUser.last_name,
+          email: targetUser.email,
+          role: targetUser.role,
+          account_status: targetUser.account_status,
+        },
+      });
+    }
+
+    targetUser.account_status = requestedStatus;
+    await targetUser.save();
+
+    res.status(200).json({
+      success: true,
+      message: `Account ${requestedStatus === 'Active' ? 'activated' : 'deactivated'} successfully`,
+      data: {
+        id: targetUser._id,
+        first_name: targetUser.first_name,
+        last_name: targetUser.last_name,
+        email: targetUser.email,
+        role: targetUser.role,
+        account_status: targetUser.account_status,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function activateUser(req, res, next) {
+  return setAccountStatus(req, res, next, 'Active');
+}
+
+export async function deactivateUser(req, res, next) {
+  return setAccountStatus(req, res, next, 'Inactive');
 }

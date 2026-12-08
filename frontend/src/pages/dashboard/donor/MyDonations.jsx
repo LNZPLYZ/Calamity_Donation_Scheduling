@@ -2,9 +2,12 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import StatusBadge from "../../../components/common/StatusBadge.jsx";
 import api from "../../../services/api.js";
+import { useAuth } from "../../../context/AuthContext.jsx";
 
-export default function MyDonations() {
+export default function MyDonations({ adminAll = false }) {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const isAdministrator = user?.role === "Administrator";
 
   const [selectedDonation, setSelectedDonation] = useState(null);
   const [donations, setDonations] = useState([]);
@@ -15,7 +18,11 @@ export default function MyDonations() {
   const [statusFilter, setStatusFilter] = useState("All");
 
   const handleEditDonation = (donation) => {
-    navigate(`/donations/${donation._id}/edit`);
+    navigate(
+      isAdministrator
+        ? `/admin/donations/${donation._id}/edit`
+        : `/donations/${donation._id}/edit`,
+    );
   };
 
   // Fetch the logged-in donor's donations
@@ -25,10 +32,14 @@ export default function MyDonations() {
         setLoading(true);
         setError("");
 
-        const response = await api.get("/donations/mine");
+        const response = await api.get(
+          adminAll ? "/donations" : "/donations/mine",
+        );
         setDonations(response.data.data || []);
 
-        const pickupResponse = await api.get("/transactions/mine");
+        const pickupResponse = await api.get(
+          adminAll ? "/transactions" : "/transactions/mine",
+        );
         setPickupTransactions(pickupResponse.data.data || []);
       } catch (err) {
         console.error("Failed to fetch donations:", err);
@@ -41,6 +52,27 @@ export default function MyDonations() {
 
     fetchDonations();
   }, []);
+
+  async function handleDeleteDonation(donation) {
+    if (!window.confirm("Delete this pending donation? This cannot be undone.")) {
+      return;
+    }
+
+    try {
+      setError("");
+      await api.delete(`/donations/${donation._id}`);
+      setDonations((current) =>
+        current.filter((item) => item._id !== donation._id),
+      );
+      setSelectedDonation((current) =>
+        current?._id === donation._id ? null : current,
+      );
+    } catch (requestError) {
+      setError(
+        requestError.response?.data?.message || "Failed to delete donation.",
+      );
+    }
+  }
 
   // Calculate donation statistics
   const totalDonations = donations.length;
@@ -115,8 +147,12 @@ export default function MyDonations() {
       {/* Page Header */}
       <div className="page-header">
         <div>
-          <h1>My Donations</h1>
-          <p>Manage, monitor, and track your submitted donations.</p>
+          <h1>{adminAll ? "All Donations" : "My Donations"}</h1>
+          <p>
+            {adminAll
+              ? "Review and manage donation records across the system."
+              : "Manage, monitor, and track your submitted donations."}
+          </p>
         </div>
       </div>
 
@@ -135,7 +171,11 @@ export default function MyDonations() {
         <div className="section-header">
           <div>
             <h2>Donation Records</h2>
-            <p>View and manage all your donation submissions.</p>
+            <p>
+              {adminAll
+                ? "Review and manage donation records across the system."
+                : "View and manage all your donation submissions."}
+            </p>
           </div>
         </div>
 
@@ -166,6 +206,7 @@ export default function MyDonations() {
           <table className="donations-table">
             <thead>
               <tr>
+                {adminAll && <th>Donor</th>}
                 <th>Donation</th>
                 <th>Category</th>
                 <th>Date</th>
@@ -178,26 +219,28 @@ export default function MyDonations() {
             <tbody>
               {loading ? (
                 <tr>
-                  <td colSpan="6" className="empty-state">
+                  <td colSpan={adminAll ? "7" : "6"} className="empty-state">
                     Loading donations...
                   </td>
                 </tr>
               ) : error ? (
                 <tr>
-                  <td colSpan="6" className="empty-state">
+                  <td colSpan={adminAll ? "7" : "6"} className="empty-state">
                     {error}
                   </td>
                 </tr>
               ) : filteredDonations.length === 0 ? (
                 <tr>
-                  <td colSpan="6" className="empty-state">
+                  <td colSpan={adminAll ? "7" : "6"} className="empty-state">
                     No donations found.
                   </td>
                 </tr>
               ) : (
                 filteredDonations.map((donation) => {
                   const pickup = pickupTransactions.find(
-                    (transaction) => transaction.donation_id === donation._id,
+                    (transaction) =>
+                      transaction.transaction_type === "Pickup" &&
+                      (transaction.donation_id?._id || transaction.donation_id) === donation._id,
                   );
                   const itemNames =
                     donation.items?.map((item) => item.item_name).join(", ") ||
@@ -210,6 +253,11 @@ export default function MyDonations() {
 
                   return (
                     <tr key={donation._id}>
+                      {adminAll && (
+                        <td>
+                          {donation.donor_id?.first_name} {donation.donor_id?.last_name}
+                        </td>
+                      )}
                       <td>
                         <div className="donation-item-list">
                           {donation.items.length > 0
@@ -264,12 +312,20 @@ export default function MyDonations() {
                           </button>
 
                           {donation.donation_status === "Pending" && (
-                            <button
-                              className="action-button edit-button"
-                              onClick={() => handleEditDonation(donation)}
-                            >
-                              Edit
-                            </button>
+                            <>
+                              <button
+                                className="action-button edit-button"
+                                onClick={() => handleEditDonation(donation)}
+                              >
+                                Edit
+                              </button>
+                              <button
+                                className="action-button"
+                                onClick={() => handleDeleteDonation(donation)}
+                              >
+                                Delete
+                              </button>
+                            </>
                           )}
                         </div>
                       </td>
@@ -324,7 +380,11 @@ export default function MyDonations() {
                   </strong>
                 </div>
                 {pickupTransactions
-                  .filter((transaction) => transaction.donation_id === selectedDonation._id)
+                  .filter(
+                    (transaction) =>
+                      (transaction.donation_id?._id || transaction.donation_id) ===
+                      selectedDonation._id,
+                  )
                   .map((transaction) => (
                     <div className="detail-row" key={transaction._id}>
                       <span>Pickup schedule</span>

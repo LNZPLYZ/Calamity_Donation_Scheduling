@@ -76,15 +76,15 @@ export function getDonationFields(
   return fields;
 }
 
-async function validateReferences(fields) {
+async function validateReferences(fields, { donorRoles = ["Donor"] } = {}) {
   if (Object.hasOwn(fields, "donor_id")) {
     const donor = await User.findOne({
       _id: fields.donor_id,
-      role: "Donor",
+      role: { $in: donorRoles },
     }).select("_id");
 
     if (!donor) {
-      throw createRequestError("donor_id must reference an existing donor");
+      throw createRequestError("donor_id must reference an eligible account");
     }
   }
 
@@ -98,6 +98,33 @@ async function validateReferences(fields) {
     }
   }
 }
+
+async function attachDonationItems(donations) {
+  const donationIds = donations.map((donation) => donation._id);
+  const items = await DonationItem.find({
+    donation_id: { $in: donationIds },
+  });
+  const itemsByDonation = new Map();
+
+  for (const item of items) {
+    const donationId = item.donation_id.toString();
+    const donationItems = itemsByDonation.get(donationId) || [];
+    donationItems.push(item);
+    itemsByDonation.set(donationId, donationItems);
+  }
+
+  return donations.map((donation) => ({
+    ...donation.toObject(),
+    items: itemsByDonation.get(donation._id.toString()) || [],
+  }));
+}
+
+export function donationAccessFilter(user, donationId) {
+  return user.role === "Administrator"
+    ? { _id: donationId }
+    : { _id: donationId, donor_id: user.id };
+}
+
 export async function createDonation(req, res, next) {
   const session = await mongoose.startSession();
 
@@ -119,7 +146,7 @@ export async function createDonation(req, res, next) {
     fields.donor_id = req.user.id;
     fields.donation_status = "Pending";
 
-    await validateReferences(fields);
+    await validateReferences(fields, { donorRoles: [req.user.role] });
 
     // Validate each donation item before saving.
     const validatedItems = items.map((item) => {
@@ -197,12 +224,15 @@ export async function createDonation(req, res, next) {
 
 export async function getDonations(_req, res, next) {
   try {
-    const donations = await populateDonation(Donation.find());
+    const donations = await populateDonation(
+      Donation.find().sort({ created_at: -1 }),
+    );
+    const data = await attachDonationItems(donations);
 
     res.status(200).json({
       success: true,
       message: "Donations retrieved successfully",
-      data: donations,
+      data,
     });
   } catch (error) {
     next(error);
@@ -215,16 +245,7 @@ export async function getMyDonations(req, res, next) {
       Donation.find({ donor_id: req.user.id }).sort({ created_at: -1 }),
     );
 
-    const donationIds = donations.map((donation) => donation._id);
-
-    const items = await DonationItem.find({
-      donation_id: { $in: donationIds },
-    });
-
-    const donationData = donations.map((donation) => ({
-      ...donation.toObject(),
-      items: items.filter((item) => item.donation_id === donation._id),
-    }));
+    const donationData = await attachDonationItems(donations);
 
     res.status(200).json({
       success: true,
@@ -247,10 +268,12 @@ export async function getDonationById(req, res, next) {
       });
     }
 
+    const [donationWithItems] = await attachDonationItems([donation]);
+
     res.status(200).json({
       success: true,
       message: "Donation retrieved successfully",
-      data: donation,
+      data: donationWithItems,
     });
   } catch (error) {
     next(error);
@@ -331,8 +354,7 @@ export async function updateDonation(req, res, next) {
     // Update donation and items in one transaction.
     await session.withTransaction(async () => {
       const donation = await Donation.findOne({
-        _id: req.params.id,
-        donor_id: req.user.id,
+        ...donationAccessFilter(req.user, req.params.id),
       }).session(session);
 
       if (!donation) {
@@ -394,8 +416,7 @@ export async function updateDonation(req, res, next) {
 export async function deleteDonation(req, res, next) {
   try {
     const donation = await Donation.findOne({
-      _id: req.params.id,
-      donor_id: req.user.id,
+      ...donationAccessFilter(req.user, req.params.id),
     });
 
     if (!donation) {
@@ -424,8 +445,7 @@ export async function deleteDonation(req, res, next) {
     }
 
     const deletedDonation = await Donation.findOneAndDelete({
-      _id: donation._id,
-      donor_id: req.user.id,
+      ...donationAccessFilter(req.user, donation._id),
       donation_status: "Pending",
     });
     if (!deletedDonation) {

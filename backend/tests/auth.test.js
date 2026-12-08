@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { validateSignup } from "../controllers/authController.js";
+import {
+  validateAccountStatusChange,
+  validateRoleUpdate,
+  validateSignup,
+} from "../controllers/authController.js";
 import { createAuthToken, verifyAuthToken } from "../utils/authToken.js";
 import { USER_ROLES } from "../config/roles.js";
 
@@ -56,6 +60,25 @@ test("public signup accepts Receiver accounts", () => {
   assert.equal(signupData.role, USER_ROLES.RECEIVER);
 });
 
+test("role updates accept another account but prevent self-demotion", () => {
+  assert.equal(
+    validateRoleUpdate({
+      targetUserId: "USR_DONOR",
+      currentUserId: "USR_ADMIN",
+      role: USER_ROLES.DONOR,
+    }),
+    USER_ROLES.DONOR,
+  );
+  assert.throws(
+    () => validateRoleUpdate({
+      targetUserId: "USR_ADMIN",
+      currentUserId: "USR_ADMIN",
+      role: USER_ROLES.DONOR,
+    }),
+    /cannot change their own role/,
+  );
+});
+
 test("signup rejects invalid email and short passwords", () => {
   assert.throws(
     () =>
@@ -77,6 +100,46 @@ test("signup rejects invalid email and short passwords", () => {
         password: "short",
       }),
     /Password must be/,
+  );
+});
+
+test("account status changes prevent self-deactivation and last active Administrator deactivation", () => {
+  assert.throws(
+    () =>
+      validateAccountStatusChange({
+        targetUserId: "USR_ADMIN",
+        currentUserId: "USR_ADMIN",
+        targetRole: USER_ROLES.ADMINISTRATOR,
+        targetStatus: "Active",
+        activeAdministratorCount: 1,
+        requestedStatus: "Inactive",
+      }),
+    /cannot deactivate their own account/,
+  );
+
+  assert.throws(
+    () =>
+      validateAccountStatusChange({
+        targetUserId: "USR_ADMIN_2",
+        currentUserId: "USR_ADMIN",
+        targetRole: USER_ROLES.ADMINISTRATOR,
+        targetStatus: "Active",
+        activeAdministratorCount: 1,
+        requestedStatus: "Inactive",
+      }),
+    /last active Administrator/,
+  );
+
+  assert.equal(
+    validateAccountStatusChange({
+      targetUserId: "USR_DONOR",
+      currentUserId: "USR_ADMIN",
+      targetRole: USER_ROLES.DONOR,
+      targetStatus: "Inactive",
+      activeAdministratorCount: 2,
+      requestedStatus: "Active",
+    }),
+    "Active",
   );
 });
 

@@ -20,7 +20,7 @@ const router = Router();
 router.get(
   "/mine",
   authenticate,
-  authorizeRoles("Donor"),
+  authorizeRoles("Donor", "Administrator"),
   listMyPickupTransactions,
 );
 router.get(
@@ -50,13 +50,13 @@ router.post(
 router.get(
   "/receiving-queue",
   authenticate,
-  authorizeRoles("Receiver"),
+  authorizeRoles("Receiver", "Administrator"),
   listReceivingQueue,
 );
 router.get(
   "/receipts",
   authenticate,
-  authorizeRoles("Receiver"),
+  authorizeRoles("Receiver", "Administrator"),
   listReceiptHistory,
 );
 router.post(
@@ -80,7 +80,7 @@ router.patch(
 router.patch(
   "/:id/status",
   authenticate,
-  authorizeRoles("Volunteer"),
+  authorizeRoles("Volunteer", "Administrator"),
   updatePickupStatus,
 );
 
