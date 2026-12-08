@@ -130,10 +130,3 @@ Protected API requests require a bearer token. The backend checks the current us
 - `transactions`
 
 Donation items are stored separately and reference their donation. Pickup and receiving transactions reference donations; receiving transactions also store item snapshots and the quantities recorded at receipt.
-
-## Documentation
-
-- [Chapter 3 – System Design](documentation/Chapter_3_System_Design.md)
-- [Chapter 4 – System Implementation](documentation/Chapter_4_System_Implementation.md)
-- [Use Case Diagram source (PlantUML)](documentation/Use_Case_Diagram.puml)
-- [Project Architecture notes](PROJECT_ARCHITECTURE.md)
