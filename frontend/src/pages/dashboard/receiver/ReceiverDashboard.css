@@ -647,3 +647,72 @@
     grid-template-columns: 1fr;
   }
 }
+
+@media (max-width: 600px) {
+  .workspace-main .receiver-verification-table {
+    border: 0;
+    overflow: visible;
+  }
+
+  .workspace-main .receiver-verification-head {
+    display: none;
+  }
+
+  .workspace-main .receiver-verification-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+    padding: 12px 0;
+  }
+
+  .workspace-main .receiver-verification-row > * {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .workspace-main .receiver-verification-row > strong::before,
+  .workspace-main .receiver-verification-row > span:nth-of-type(1)::before,
+  .workspace-main .receiver-verification-row > label::before,
+  .workspace-main .receiver-verification-row > span:last-child::before {
+    display: block;
+    margin-bottom: 4px;
+    color: #6b7c76;
+    font-size: 9px;
+    font-weight: 600;
+    text-transform: uppercase;
+  }
+
+  .workspace-main .receiver-verification-row > strong::before {
+    content: "Item";
+  }
+
+  .workspace-main .receiver-verification-row > span:nth-of-type(1)::before {
+    content: "Donated / Unit";
+  }
+
+  .workspace-main .receiver-receipt-detail-table .receiver-verification-row > span:nth-of-type(1)::before {
+    content: "Unit";
+  }
+
+  .workspace-main .receiver-verification-row > label {
+    display: grid;
+    align-content: start;
+    gap: 4px;
+  }
+
+  .workspace-main .receiver-verification-row > label::before {
+    content: "Actual received";
+  }
+
+  .workspace-main .receiver-verification-row > label input {
+    width: 100%;
+    max-width: 100%;
+  }
+
+  .workspace-main .receiver-verification-row > span:last-child::before {
+    content: "Difference";
+  }
+
+  .workspace-main .receiver-receipt-detail-table .receiver-verification-row > span:last-child::before {
+    content: "Received";
+  }
+}

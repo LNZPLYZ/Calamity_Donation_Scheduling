@@ -1,38 +1,49 @@
 
 import { NavLink, useLocation } from "react-router-dom";
+import { useEffect, useState } from "react";
 import { useAuth } from "../../context/AuthContext.jsx";
 
 export default function Navbar() {
   const { user, logout } = useAuth();
   const location = useLocation();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const role = user?.role?.toLowerCase();
   const roleLabel = user?.role || "";
   const currentLocation =
     location.pathname === "/dashboard"
       ? "Overview"
-      : location.pathname === "/donations/create"
-        ? "New donation"
-        : location.pathname === "/donations/mine"
-          ? "My donations"
-          : location.pathname === "/admin/donations"
-            ? "All donations"
-            : location.pathname === "/admin/users"
-              ? "Users & roles"
-              : location.pathname === "/volunteer/pickups"
-                ? "Pickup tasks"
-                : location.pathname === "/receiver/dashboard"
-                  ? "Receiving queue"
-                  : location.pathname.startsWith("/receiver/verify")
-                    ? "Verify receipt"
-                    : location.pathname.startsWith("/receiver/receipts")
-                      ? "Receipt history"
-                      : "Workspace";
+      : location.pathname === "/profile"
+        ? "My profile"
+        : location.pathname === "/donations/create"
+          ? "New donation"
+          : location.pathname === "/donations/mine"
+            ? "My donations"
+            : location.pathname === "/admin/donations"
+              ? "All donations"
+              : location.pathname === "/admin/users"
+                ? "Users & roles"
+                : location.pathname === "/volunteer/pickups"
+                  ? "Pickup tasks"
+                  : location.pathname === "/receiver/dashboard"
+                    ? "Receiving queue"
+                    : location.pathname.startsWith("/receiver/verify")
+                      ? "Verify receipt"
+                      : location.pathname.startsWith("/receiver/receipts")
+                        ? "Receipt history"
+                        : "Workspace";
+
+  useEffect(() => {
+    setMobileMenuOpen(false);
+  }, [location.pathname]);
 
   return (
     <>
       {user ? (
         <>
-          <aside className="workspace-sidebar" aria-label="Main navigation">
+          <aside
+            className={`workspace-sidebar${mobileMenuOpen ? " mobile-menu-open" : ""}`}
+            aria-label="Main navigation"
+          >
             <NavLink className="workspace-brand" to="/dashboard" aria-label="Relief home">
               <span className="workspace-brand-mark" aria-hidden="true">
                 <span>+</span>
@@ -43,8 +54,25 @@ export default function Navbar() {
               </span>
             </NavLink>
 
+            <button
+              type="button"
+              className="workspace-mobile-toggle"
+              aria-label={mobileMenuOpen ? "Close navigation menu" : "Open navigation menu"}
+              aria-expanded={mobileMenuOpen}
+              aria-controls="workspace-navigation"
+              onClick={() => setMobileMenuOpen((isOpen) => !isOpen)}
+            >
+              <span aria-hidden="true" />
+              <span aria-hidden="true" />
+              <span aria-hidden="true" />
+            </button>
+
             <p className="workspace-menu-label">WORKSPACE</p>
-            <nav className="workspace-nav">
+            <nav
+              className="workspace-nav"
+              id="workspace-navigation"
+              onClick={() => setMobileMenuOpen(false)}
+            >
               {role === "donor" && (
                 <>
                   <NavLink to="/dashboard"><span aria-hidden="true">▦</span>Overview</NavLink>
@@ -84,6 +112,10 @@ export default function Navbar() {
             </nav>
 
             <div className="workspace-sidebar-bottom">
+              <NavLink className="workspace-profile-link" to="/profile">
+                <span aria-hidden="true">♙</span>
+                My profile
+              </NavLink>
               <button type="button" className="workspace-signout" onClick={logout}>
                 <span aria-hidden="true">↩</span>
                 Sign out

@@ -65,7 +65,7 @@ export default function AdminDashboard({ children, className = "" }) {
           <p>All recorded donations</p>
         </article>
         <article>
-          <h3>Pendi`ng pickups</h3>
+          <h3>Pending pickups</h3>
           <strong>{loading ? "..." : pendingPickups}</strong>
           <p>Donations awaiting scheduling</p>
         </article>
@@ -101,47 +101,49 @@ export default function AdminDashboard({ children, className = "" }) {
           ).length === 0 ? (
             <div className="admin-empty">No pickup requests yet</div>
           ) : (
-            <table className="admin-table">
-              <thead>
-                <tr>
-                  <th>Donation</th>
-                  <th>Requested date</th>
-                  <th>Status</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {donations
-                  .filter((donation) => donation.donation_status === "Pending")
-                  .slice(0, 5)
-                  .map((donation) => (
-                    <tr key={donation._id}>
-                      <td>{donation._id}</td>
-                      <td>
-                        {donation.donation_date
-                          ? new Date(
-                              donation.donation_date,
-                            ).toLocaleDateString()
-                          : "—"}
-                      </td>
-                      <td>
-                        <StatusBadge status={donation.donation_status} />
-                      </td>
-                      <td>
-                        <button
-                          type="button"
-                          className="admin-text-button"
-                          onClick={() =>
-                            navigate(`/admin/donations/${donation._id}/review`)
-                          }
-                        >
-                          Review
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-              </tbody>
-            </table>
+            <div className="admin-table-wrap">
+              <table className="admin-table">
+                <thead>
+                  <tr>
+                    <th>Donation</th>
+                    <th>Requested date</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {donations
+                    .filter((donation) => donation.donation_status === "Pending")
+                    .slice(0, 5)
+                    .map((donation) => (
+                      <tr key={donation._id}>
+                        <td>{donation._id}</td>
+                        <td>
+                          {donation.donation_date
+                            ? new Date(
+                                donation.donation_date,
+                              ).toLocaleDateString()
+                            : "—"}
+                        </td>
+                        <td>
+                          <StatusBadge status={donation.donation_status} />
+                        </td>
+                        <td>
+                          <button
+                            type="button"
+                            className="admin-text-button"
+                            onClick={() =>
+                              navigate(`/admin/donations/${donation._id}/review`)
+                            }
+                          >
+                            Review
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </section>
       </div>

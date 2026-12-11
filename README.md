@@ -112,7 +112,7 @@ node --test --test-concurrency=1
 
 The Express API is mounted under `/api`:
 
-- `/api/auth` — signup, login, current-user lookup, user and role management, account activation
+- `/api/auth` — signup, login, current-user lookup, profile updates, user and role management, account activation
 - `/api/calamities` — calamity records
 - `/api/donations` — donation records and donated items
 - `/api/transactions` — pickup schedules, pickup progress, receiving queue, and receipt history

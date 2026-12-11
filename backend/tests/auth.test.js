@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   validateAccountStatusChange,
+  validateProfileUpdate,
   validateRoleUpdate,
   validateSignup,
 } from "../controllers/authController.js";
@@ -58,6 +59,32 @@ test("public signup accepts Receiver accounts", () => {
   });
 
   assert.equal(signupData.role, USER_ROLES.RECEIVER);
+});
+
+test("profile updates normalize editable fields and reject protected fields", () => {
+  const updates = validateProfileUpdate({
+    first_name: " Taylor ",
+    email: " TAYLOR@example.test ",
+    middle_name: " Q ",
+    birth_date: "1990-04-15",
+  });
+
+  assert.equal(updates.first_name, "Taylor");
+  assert.equal(updates.email, "taylor@example.test");
+  assert.equal(updates.middle_name, "Q");
+  assert.equal(updates.birth_date.toISOString(), "1990-04-15T00:00:00.000Z");
+  assert.throws(
+    () => validateProfileUpdate({ role: USER_ROLES.ADMINISTRATOR }),
+    /Unsupported profile field/,
+  );
+  assert.throws(
+    () => validateProfileUpdate({ birth_date: "2025-02-31" }),
+    /valid birth date/,
+  );
+  assert.throws(
+    () => validateProfileUpdate({ first_name: " " }),
+    /first name is required/,
+  );
 });
 
 test("role updates accept another account but prevent self-demotion", () => {

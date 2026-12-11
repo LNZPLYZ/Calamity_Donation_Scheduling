@@ -82,19 +82,21 @@ export default function DonationReview() {
               <h2>Your donated goods</h2>
               <button type="button" onClick={() => navigate("/donations/create/details", { state: { calamity_id: payload.calamity_id, draft: payload } })}>Edit items ↗</button>
             </div>
-            <table>
-              <thead><tr><th>Item</th><th>Category</th><th>Quantity / Unit</th><th>Condition</th></tr></thead>
-              <tbody>
-                {payload.items.map((item, index) => (
-                  <tr key={`${item.item_name}-${index}`}>
-                    <td>{item.item_name}</td>
-                    <td>{item.category}</td>
-                    <td>{item.quantity} {item.unit}</td>
-                    <td>{item.item_condition || "Unspecified"}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <div className="donor-review-table-wrap">
+              <table>
+                <thead><tr><th>Item</th><th>Category</th><th>Quantity / Unit</th><th>Condition</th></tr></thead>
+                <tbody>
+                  {payload.items.map((item, index) => (
+                    <tr key={`${item.item_name}-${index}`}>
+                      <td>{item.item_name}</td>
+                      <td>{item.category}</td>
+                      <td>{item.quantity} {item.unit}</td>
+                      <td>{item.item_condition || "Unspecified"}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </section>
 
           <section className="donor-review-card">

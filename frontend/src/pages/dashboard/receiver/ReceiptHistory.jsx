@@ -45,7 +45,7 @@ export default function ReceiptHistory() {
         {loading ? <LoadingIndicator /> : (
           <section className="receiver-panel">
             <h2>Verified quantities</h2>
-            <div className="receiver-verification-table">
+            <div className="receiver-verification-table receiver-receipt-detail-table">
               <div className="receiver-verification-head">
                 <span>Item</span><span>Unit</span><span>Received</span>
               </div>

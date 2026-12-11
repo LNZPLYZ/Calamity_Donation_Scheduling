@@ -1704,6 +1704,10 @@ h1 {
   color: #203630;
 }
 
+.workspace-mobile-toggle {
+  display: none;
+}
+
 .workspace-brand {
   display: flex;
   align-items: center;
@@ -1841,6 +1845,31 @@ h1 {
   font-weight: 500;
   padding: 0 13px;
   text-align: left;
+}
+
+.workspace-profile-link {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  height: 44px;
+  border-radius: 8px;
+  color: #6b7c76;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 0 13px;
+  text-decoration: none;
+}
+
+.workspace-profile-link:hover,
+.workspace-profile-link.active {
+  background: #eaf3ee;
+  color: #146b59;
+}
+
+.workspace-profile-link span {
+  width: 20px;
+  text-align: center;
 }
 
 .workspace-signout span {
@@ -2316,7 +2345,13 @@ h1 {
 }
 
 .workspace-main .table-container {
-  overflow: hidden;
+  overflow-x: auto;
+}
+
+.workspace-main .donor-review-table-wrap {
+  max-width: 100%;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
 }
 
 .workspace-main .modal-overlay {
@@ -2722,18 +2757,87 @@ h1 {
 
 @media (max-width: 768px) {
   .workspace-sidebar {
-    position: static;
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
     width: 100%;
     height: auto;
+    border-right: 0;
+    border-bottom: 1px solid #e2e9e5;
+    box-shadow: 0 4px 14px rgb(32 54 48 / 5%);
   }
 
-  .workspace-sidebar-bottom {
+  .workspace-brand {
+    height: 68px;
+    padding: 12px 18px;
+  }
+
+  .workspace-brand-mark {
+    width: 32px;
+    height: 32px;
+    flex-basis: 32px;
+  }
+
+  .workspace-brand strong {
+    font-size: 22px;
+  }
+
+  .workspace-mobile-toggle {
+    display: grid;
+    gap: 4px;
+    width: 42px;
+    height: 42px;
+    place-content: center;
+    margin: 0 14px 0 auto;
+    border: 1px solid #e2e9e5;
+    border-radius: 10px;
+    background: #fff;
+    cursor: pointer;
+  }
+
+  .workspace-mobile-toggle span {
+    display: block;
+    width: 18px;
+    height: 2px;
+    border-radius: 2px;
+    background: #203630;
+  }
+
+  .workspace-mobile-toggle:focus-visible {
+    outline: 2px solid #146b59;
+    outline-offset: 2px;
+  }
+
+  .workspace-sidebar:not(.mobile-menu-open) .workspace-menu-label,
+  .workspace-sidebar:not(.mobile-menu-open) .workspace-nav,
+  .workspace-sidebar:not(.mobile-menu-open) .workspace-sidebar-bottom {
     display: none;
   }
 
-  .workspace-nav {
-    max-height: none;
-    overflow: visible;
+  .workspace-sidebar.mobile-menu-open .workspace-menu-label {
+    width: 100%;
+    margin: 4px 18px 8px;
+  }
+
+  .workspace-sidebar .workspace-nav {
+    width: 100%;
+    max-height: min(58vh, 420px);
+    gap: 4px;
+    overflow-y: auto;
+    padding: 0 12px 8px;
+  }
+
+  .workspace-nav a {
+    min-height: 42px;
+  }
+
+  .workspace-sidebar .workspace-sidebar-bottom {
+    position: static;
+    width: 100%;
+    padding: 0 12px 8px;
   }
 
   .workspace-topbar {
@@ -2741,8 +2845,10 @@ h1 {
   }
 
   .workspace-main {
+    width: 100%;
+    min-width: 0;
     margin-left: 0;
-    padding: 24px 16px;
+    padding: 22px 16px 32px;
   }
 
   .workspace-main .donation-stats,
@@ -3150,7 +3256,7 @@ h1 {
 
   .workspace-main .admin-overview-grid,
   .workspace-main .admin-reports-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   .workspace-main .admin-report-filters {
@@ -3232,7 +3338,27 @@ h1 {
 
 @media (max-width: 1100px) {
   .workspace-main .admin-review-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .workspace-main .admin-page-header {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .workspace-main .admin-page-header > div {
+    min-width: 0;
+  }
+
+  .workspace-main .admin-page-header h1 {
+    font-size: clamp(24px, 7vw, 30px);
+  }
+
+  .workspace-main .admin-primary-button {
+    max-width: 100%;
+    white-space: normal;
   }
 }
 
@@ -3820,5 +3946,397 @@ h1 {
 
   .guest-splash-footer {
     bottom: 24px;
+  }
+}
+
+/* ==============================
+   Authenticated workspace mobile layouts
+================================= */
+
+@media (max-width: 768px) {
+  .workspace-main .page-container,
+  .workspace-main .donor-dashboard,
+  .workspace-main .receiver-dashboard,
+  .workspace-main .volunteer-overview-grid,
+  .workspace-main .admin-overview-grid,
+  .workspace-main .admin-reports-layout,
+  .workspace-main .admin-review-layout,
+  .workspace-main .donor-calamity-layout,
+  .workspace-main .donor-review-layout,
+  .workspace-main .donation-form {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .workspace-main .page-header,
+  .workspace-main .dashboard-header,
+  .workspace-main .donation-form-header,
+  .workspace-main .donor-page-header,
+  .workspace-main .volunteer-page-header,
+  .workspace-main .admin-page-header,
+  .workspace-main .receiver-dashboard-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+  }
+
+  .workspace-main .page-header h1,
+  .workspace-main .dashboard-header h1,
+  .workspace-main .donation-form-header h1,
+  .workspace-main .donor-page-header h1,
+  .workspace-main .volunteer-page-header h1,
+  .workspace-main .admin-page-header h1,
+  .workspace-main .receiver-dashboard-header h1 {
+    max-width: 100%;
+    font-size: clamp(24px, 7vw, 30px);
+    overflow-wrap: anywhere;
+  }
+
+  .workspace-main .page-header > *,
+  .workspace-main .dashboard-header > *,
+  .workspace-main .donation-form-header > *,
+  .workspace-main .donor-page-header > *,
+  .workspace-main .volunteer-page-header > *,
+  .workspace-main .admin-page-header > *,
+  .workspace-main .receiver-dashboard-header > * {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .workspace-main .page-header > button,
+  .workspace-main .dashboard-header > button,
+  .workspace-main .donation-form-header > button,
+  .workspace-main .volunteer-page-header > button,
+  .workspace-main .admin-page-header > button,
+  .workspace-main .receiver-dashboard-header > button {
+    max-width: 100%;
+    white-space: normal;
+  }
+
+  .workspace-main .section-header,
+  .workspace-main .admin-card-heading {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .workspace-main .donor-calamity-toolbar,
+  .workspace-main .donation-form-grid,
+  .workspace-main .admin-report-filters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .workspace-main .donor-calamity-card {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .workspace-main .donor-calamity-summary {
+    min-height: 0;
+  }
+
+  .workspace-main .donor-review-progress {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px 16px;
+  }
+
+  .workspace-main .donor-review-card {
+    grid-template-columns: minmax(0, 1fr);
+    min-width: 0;
+    padding: 18px;
+  }
+
+  .workspace-main .donor-review-card-heading {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .workspace-main .donor-review-table-wrap,
+  .workspace-main .table-container,
+  .workspace-main .admin-table-wrap,
+  .workspace-main .receiver-table-container {
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+
+  .workspace-main .donor-review-card table {
+    min-width: 520px;
+  }
+
+  .workspace-main .donations-table {
+    min-width: 680px;
+  }
+
+  .workspace-main .admin-table {
+    min-width: 560px;
+  }
+
+  .workspace-main .admin-report-selector {
+    min-height: 0;
+  }
+
+  .workspace-main .admin-report-selector button {
+    width: 100%;
+  }
+
+  .workspace-main .admin-filter-actions {
+    width: 100%;
+  }
+
+  .workspace-main .admin-filter-actions > button {
+    flex: 1 1 120px;
+  }
+
+  .workspace-main .admin-summary-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .workspace-main .admin-calculation-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .workspace-main .donation-form-section,
+  .workspace-main .donation-summary-card,
+  .workspace-main .donation-next-card,
+  .workspace-main .admin-card,
+  .workspace-main .admin-accountability,
+  .workspace-main .receiver-panel {
+    min-width: 0;
+    padding: 18px;
+  }
+
+  .workspace-main .donation-progress {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 12px 16px;
+  }
+
+  .workspace-main .donation-progress-step:not(:last-child)::after {
+    display: none;
+  }
+
+  .workspace-main .donation-form-actions,
+  .workspace-main .pickup-actions {
+    flex-wrap: wrap;
+  }
+
+  .workspace-main .donation-form-actions > button,
+  .workspace-main .pickup-actions > button {
+    flex: 1 1 140px;
+    min-height: 44px;
+  }
+
+  .workspace-main .account-actions {
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+
+  .workspace-main .admin-report-selector button,
+  .workspace-main .admin-report-filters input,
+  .workspace-main .admin-report-filters select,
+  .workspace-main .donor-calamity-toolbar input,
+  .workspace-main .donor-calamity-toolbar select,
+  .workspace-main .donation-form input,
+  .workspace-main .donation-form select,
+  .workspace-main .donation-form textarea,
+  .workspace-main .pickup-schedule-controls input,
+  .workspace-main .pickup-schedule-controls select {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .workspace-main .table-container {
+    border-radius: 8px;
+  }
+
+  .workspace-main .receiver-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .workspace-main .donation-stats,
+  .workspace-main .donation-summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .workspace-main .receiver-actions-grid {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px;
+  }
+}
+
+@media (max-width: 420px) {
+  .workspace-main {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .workspace-main .admin-stats,
+  .workspace-main .donation-summary,
+  .workspace-main .donation-stats,
+  .workspace-main .receiver-stats,
+  .workspace-main .admin-summary-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .workspace-main .admin-card,
+  .workspace-main .admin-accountability,
+  .workspace-main .donation-form-section,
+  .workspace-main .donation-summary-card,
+  .workspace-main .donation-next-card,
+  .workspace-main .receiver-panel {
+    padding: 14px;
+  }
+}
+
+.workspace-main .profile-page {
+  display: grid;
+  gap: 20px;
+}
+
+.workspace-main .profile-page-header {
+  align-items: center;
+}
+
+.workspace-main .profile-role {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  border-radius: 999px;
+  background: #eaf3ee;
+  color: #146b59;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 0 14px;
+}
+
+.workspace-main .profile-success {
+  margin: 0;
+  border: 1px solid #cfe7d7;
+  border-radius: 8px;
+  background: #f0f8f2;
+  padding: 12px 16px;
+}
+
+.workspace-main .profile-card {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+  border: 1px solid #e2e9e5;
+  border-radius: 12px;
+  background: #fff;
+  padding: 24px;
+}
+
+.workspace-main .profile-section + .profile-section {
+  border-top: 1px solid #e2e9e5;
+  padding-top: 20px;
+}
+
+.workspace-main .profile-section-heading {
+  margin-bottom: 18px;
+}
+
+.workspace-main .profile-section-heading h2 {
+  margin: 0;
+  color: #203630;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.workspace-main .profile-section-heading p {
+  margin: 6px 0 0;
+  color: #6b7c76;
+  font-size: 12px;
+}
+
+.workspace-main .profile-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.workspace-main .profile-form-grid .input-field {
+  min-width: 0;
+  gap: 7px;
+}
+
+.workspace-main .profile-form-grid label {
+  color: #33423d;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.workspace-main .profile-form-grid input,
+.workspace-main .profile-form-grid select {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  border: 1px solid #d6dfda;
+  border-radius: 7px;
+  background: #fff;
+  color: #203630;
+  font: inherit;
+  font-size: 13px;
+  padding: 0 12px;
+}
+
+.workspace-main .profile-form-grid input:focus,
+.workspace-main .profile-form-grid select:focus {
+  border-color: #146b59;
+  outline: 2px solid rgb(20 107 89 / 14%);
+  outline-offset: 1px;
+}
+
+.workspace-main .profile-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+  border-top: 1px solid #e2e9e5;
+  padding-top: 20px;
+}
+
+.workspace-main .profile-actions button {
+  min-height: 44px;
+}
+
+.workspace-main .profile-reset-button {
+  border: 1px solid #d6dfda;
+  background: #fff;
+  color: #33423d;
+}
+
+.workspace-main .profile-save-button {
+  min-width: 144px;
+  background: #146b59;
+}
+
+@media (max-width: 768px) {
+  .workspace-main .profile-page-header {
+    align-items: flex-start;
+  }
+
+  .workspace-main .profile-card {
+    padding: 18px;
+  }
+
+  .workspace-main .profile-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .workspace-main .profile-actions {
+    flex-direction: column-reverse;
+  }
+
+  .workspace-main .profile-actions button {
+    width: 100%;
   }
 }

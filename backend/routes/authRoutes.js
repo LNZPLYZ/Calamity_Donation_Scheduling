@@ -6,6 +6,7 @@ import {
   listUsers,
   login,
   signup,
+  updateProfile,
   updateUserRole,
 } from '../controllers/authController.js';
 import { authenticate } from '../middleware/authenticate.js';
@@ -17,6 +18,7 @@ const router = Router();
 router.post('/signup', signup);
 router.post('/login', login);
 router.get('/me', authenticate, getCurrentUser);
+router.patch('/profile', authenticate, updateProfile);
 router.get(
   '/users',
   authenticate,

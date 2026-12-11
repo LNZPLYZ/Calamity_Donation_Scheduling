@@ -9,6 +9,7 @@ import HomePage from "../pages/HomePage.jsx";
 import LoginPage from "../pages/LoginPage.jsx";
 import NotFoundPage from "../pages/NotFoundPage.jsx";
 import SignupPage from "../pages/SignupPage.jsx";
+import ProfilePage from "../pages/ProfilePage.jsx";
 
 import MyDonations from "../pages/dashboard/donor/MyDonations.jsx";
 import DonationForm from "../pages/dashboard/donor/DonationForm.jsx";
@@ -37,6 +38,7 @@ export default function AppRoutes() {
         {/* Protected Routes */}
         <Route element={<ProtectedRoute />}>
           <Route path="dashboard" element={<DashboardPage />} />
+          <Route path="profile" element={<ProfilePage />} />
 
           <Route element={<RoleProtectedRoute allowedRoles={["Donor", "Administrator"]} />}>
             <Route path="donations/create" element={<CalamitySelection />} />

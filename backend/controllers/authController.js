@@ -15,6 +15,22 @@ const signupFields = new Set([
   'password',
   'role',
 ]);
+const profileFields = new Set([
+  'first_name',
+  'middle_name',
+  'last_name',
+  'suffix',
+  'birth_date',
+  'gender',
+  'email',
+  'contact_number',
+  'house_number',
+  'street',
+  'barangay',
+  'city_municipality',
+  'province',
+  'postal_code',
+]);
 
 function requestError(message, status = 400) {
   const error = new Error(message);
@@ -31,6 +47,92 @@ function publicUser(user) {
     email: user.email,
     role: user.role,
   };
+}
+
+function profileUser(user) {
+  return {
+    ...publicUser(user),
+    middle_name: user.middle_name || '',
+    suffix: user.suffix || '',
+    birth_date: user.birth_date || null,
+    gender: user.gender || '',
+    contact_number: user.contact_number || '',
+    house_number: user.house_number || '',
+    street: user.street || '',
+    barangay: user.barangay || '',
+    city_municipality: user.city_municipality || '',
+    province: user.province || '',
+    postal_code: user.postal_code || '',
+  };
+}
+
+export function validateProfileUpdate(body) {
+  if (!body || typeof body !== 'object' || Array.isArray(body)) {
+    throw requestError('Request body must be a JSON object');
+  }
+
+  const unsupportedFields = Object.keys(body).filter(
+    (field) => !profileFields.has(field),
+  );
+  if (unsupportedFields.length > 0) {
+    throw requestError(`Unsupported profile field: ${unsupportedFields.join(', ')}`);
+  }
+
+  const fields = Object.keys(body);
+  if (fields.length === 0) {
+    throw requestError('Provide at least one profile field');
+  }
+
+  const updates = {};
+  for (const field of fields) {
+    const value = body[field];
+
+    if (field === 'birth_date') {
+      if (value === '') {
+        updates.birth_date = null;
+        continue;
+      }
+
+      if (
+        typeof value !== 'string' ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(value)
+      ) {
+        throw requestError('Enter a valid birth date');
+      }
+
+      const date = new Date(`${value}T00:00:00.000Z`);
+      if (
+        Number.isNaN(date.getTime()) ||
+        date.toISOString().slice(0, 10) !== value
+      ) {
+        throw requestError('Enter a valid birth date');
+      }
+
+      updates.birth_date = date;
+      continue;
+    }
+
+    if (typeof value !== 'string') {
+      throw requestError(`${field} must be a string`);
+    }
+
+    const normalizedValue = value.trim();
+    if (['first_name', 'last_name', 'email'].includes(field) && !normalizedValue) {
+      throw requestError(`${field.replace('_', ' ')} is required`);
+    }
+
+    if (field === 'email') {
+      const email = normalizedValue.toLowerCase();
+      if (!emailPattern.test(email)) {
+        throw requestError('Enter a valid email address');
+      }
+      updates.email = email;
+    } else {
+      updates[field] = normalizedValue;
+    }
+  }
+
+  return updates;
 }
 
 export function validateSignup(body) {
@@ -190,6 +292,34 @@ export function getCurrentUser(req, res) {
     message: 'Current user retrieved successfully',
     data: req.user,
   });
+}
+
+export async function updateProfile(req, res, next) {
+  try {
+    const updates = validateProfileUpdate(req.body);
+    if (
+      updates.email &&
+      await User.exists({ email: updates.email, _id: { $ne: req.user.id } })
+    ) {
+      throw requestError('Email is already registered', 409);
+    }
+
+    const user = await User.findById(req.user.id);
+    if (!user) {
+      throw requestError('User not found', 404);
+    }
+
+    Object.assign(user, updates);
+    await user.save();
+
+    res.status(200).json({
+      success: true,
+      message: 'Profile updated successfully',
+      data: profileUser(user),
+    });
+  } catch (error) {
+    next(error);
+  }
 }
 
 export async function listUsers(_req, res, next) {
