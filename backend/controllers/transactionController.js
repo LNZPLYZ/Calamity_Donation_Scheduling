@@ -11,6 +11,7 @@ function requestError(message, status = 400) {
 }
 
 export function validatePickupSchedulePayload(body, { requireDonation = true } = {}) {
+  // Rescheduling reuses this validator but keeps the donation ID from the existing transaction.
   if (!body || typeof body !== "object" || Array.isArray(body)) {
     throw requestError("Request body must be a JSON object");
   }
@@ -66,6 +67,7 @@ export function validatePickupStatusPayload(body) {
   return body.status;
 }
 
+// Include the expected current state in the update filter to prevent invalid or concurrent transitions.
 export function buildPickupStatusFilter({
   transactionId,
   userId,
@@ -269,6 +271,7 @@ export async function confirmDonationReceived(req, res, next) {
 
       const receivedItems = req.body.items;
       let receiptLines = [];
+      // Match each submitted quantity to exactly one item from this donation before recording it.
       if (receivedItems !== undefined) {
         if (!Array.isArray(receivedItems) || receivedItems.length !== declaredItems.length) {
           throw requestError("Provide an actual quantity for every donated item");
@@ -313,6 +316,7 @@ export async function confirmDonationReceived(req, res, next) {
           throw requestError("Provide an actual quantity for every donated item");
         }
       } else {
+        // Keep compatibility with clients that confirm a receipt without sending counted quantities.
         receiptLines = declaredItems.map((item) => ({
           donation_item_id: item._id,
           item_name: item.item_name,
@@ -366,6 +370,7 @@ export async function schedulePickup(req, res, next) {
 
     let created;
     await session.withTransaction(async () => {
+      // Claim the donation and create its pickup record atomically so it cannot be scheduled twice.
       const donation = await Donation.findOneAndUpdate(
         { _id: fields.donation_id, donation_status: "Pending" },
         { $set: { donation_status: "Pickup Requested" } },
@@ -461,6 +466,7 @@ export async function cancelPickup(req, res, next) {
   try {
     let cancelled;
     await session.withTransaction(async () => {
+      // Keep cancellation and restoring the donation to Pending as one atomic state change.
       cancelled = await Transaction.findOneAndUpdate(
         {
           _id: req.params.id,
@@ -507,6 +513,7 @@ export async function updatePickupStatus(req, res, next) {
     const status = validatePickupStatusPayload(req.body);
     let updated;
     await session.withTransaction(async () => {
+      // A volunteer may update only their own pickup; administrators can update any assignment.
       const expectedStatus = status === "In Progress" ? "Scheduled" : "In Progress";
       updated = await Transaction.findOneAndUpdate(
         buildPickupStatusFilter({

@@ -135,6 +135,10 @@ export function validateProfileUpdate(body) {
   return updates;
 }
 
+/**
+ * Normalize and validate public signup fields; privileged roles are reserved
+ * for administrator-managed account changes.
+ */
 export function validateSignup(body) {
   if (!body || typeof body !== 'object' || Array.isArray(body)) {
     throw requestError('Request body must be a JSON object');
@@ -187,6 +191,10 @@ export function validateRoleUpdate({ targetUserId, currentUserId, role }) {
   return role;
 }
 
+/**
+ * Enforce account-status safeguards, including keeping at least one active
+ * Administrator and preventing self-deactivation.
+ */
 export function validateAccountStatusChange({
   targetUserId,
   currentUserId,

@@ -22,6 +22,7 @@ export function AuthProvider({ children }) {
         if (active) setUser(data.data);
       })
       .catch(() => {
+        // A saved token that the server rejects cannot keep a local signed-in session.
         localStorage.removeItem(TOKEN_KEY);
         if (active) setUser(null);
       })
@@ -30,6 +31,7 @@ export function AuthProvider({ children }) {
       });
 
     return () => {
+      // Avoid applying the pending request result after the provider has unmounted.
       active = false;
     };
   }, []);
@@ -55,6 +57,7 @@ export function AuthProvider({ children }) {
   }
 
   const updateUser = useCallback((updatedUser) => {
+    // Merge profile responses so fields not returned by the update remain available.
     setUser((currentUser) =>
       currentUser ? { ...currentUser, ...updatedUser } : updatedUser,
     );

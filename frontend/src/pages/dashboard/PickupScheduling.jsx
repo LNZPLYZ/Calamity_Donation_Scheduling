@@ -5,6 +5,7 @@ import StatusBadge from "../../components/common/StatusBadge.jsx";
 
 function toLocalDateTime(value) {
   const date = new Date(value);
+  // datetime-local expects wall-clock time without a timezone suffix.
   const offset = date.getTimezoneOffset() * 60000;
   return new Date(date.getTime() - offset).toISOString().slice(0, 16);
 }

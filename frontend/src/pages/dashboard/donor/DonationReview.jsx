@@ -37,6 +37,7 @@ export default function DonationReview() {
     try {
       setSubmitting(true);
       setError("");
+      // The form keeps this draft in router state until the donor confirms it here.
       await api.post("/donations", payload);
       navigate("/dashboard");
     } catch (requestError) {

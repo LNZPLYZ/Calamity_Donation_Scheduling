@@ -34,6 +34,7 @@ const transactionSchema = new mongoose.Schema(
     scheduled_date: { type: Date },
     transaction_date: { type: Date },
     remarks: { type: String, trim: true },
+    // Receipt lines snapshot actual received quantities independently of the donated item records.
     items: [
       {
         donation_item_id: {

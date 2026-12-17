@@ -53,6 +53,7 @@ function csvValue(value) {
   if (value === null || value === undefined) return "";
   const text =
     typeof value === "object" ? formatStatusBreakdown(value) : String(value);
+  // Quote every cell and double embedded quotes so commas and newlines stay within a field.
   return `"${text.replaceAll('"', '""')}"`;
 }
 
@@ -154,6 +155,7 @@ export default function ReportPage() {
       columns.map((column) => csvValue(column.value(row))).join(","),
     );
     const csv = [header, ...body].join("\r\n");
+    // Download the generated report locally without sending it to another service.
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");

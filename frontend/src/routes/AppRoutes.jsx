@@ -35,7 +35,7 @@ export default function AppRoutes() {
         <Route path="signup" element={<SignupPage />} />
         <Route path="login" element={<LoginPage />} />
 
-        {/* Protected Routes */}
+        {/* Authentication is shared here; nested route groups add role-specific access. */}
         <Route element={<ProtectedRoute />}>
           <Route path="dashboard" element={<DashboardPage />} />
           <Route path="profile" element={<ProfilePage />} />

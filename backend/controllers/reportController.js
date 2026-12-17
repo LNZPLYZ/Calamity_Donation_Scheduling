@@ -60,6 +60,7 @@ export function parseReportFilters(query = {}) {
   }
 
   if (dateTo) {
+    // Treat a date-only upper bound as inclusive of the entire selected day.
     dateTo.setHours(23, 59, 59, 999);
   }
 
@@ -99,6 +100,7 @@ async function matchingDonationIds(filters, { useDonationDate = true } = {}) {
   if (useDonationDate) {
     const range = dateRange(filters);
     if (range) {
+      // Older records may lack donation_date, so filter those by their creation time.
       filter.$or = [
         { donation_date: range },
         { donation_date: null, created_at: range },
@@ -134,6 +136,7 @@ function transactionDateFilter(filters) {
   const range = dateRange(filters);
   if (!range) return {};
   return {
+    // Use the best available event timestamp for transactions created by older clients.
     $or: [
       { transaction_date: range },
       { transaction_date: null, scheduled_date: range },
@@ -351,6 +354,7 @@ export function buildDonatedVsReceivedRows(donations, receivingTransactions) {
           const key = String(line.donation_item_id);
           receivedByItemId.set(key, (receivedByItemId.get(key) || 0) + quantity);
         }
+        // Fall back to normalized name and unit for legacy receipts without a linked item ID.
         const fallbackKey = `${String(line.item_name || "").trim().toLowerCase()}|${String(line.unit || "").trim().toLowerCase()}`;
         receivedByName.set(fallbackKey, (receivedByName.get(fallbackKey) || 0) + quantity);
       }

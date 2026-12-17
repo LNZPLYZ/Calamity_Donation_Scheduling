@@ -100,6 +100,7 @@ async function validateReferences(fields, { donorRoles = ["Donor"] } = {}) {
 }
 
 async function attachDonationItems(donations) {
+  // Fetch all related items in one query, then group them for the response.
   const donationIds = donations.map((donation) => donation._id);
   const items = await DonationItem.find({
     donation_id: { $in: donationIds },
@@ -120,6 +121,7 @@ async function attachDonationItems(donations) {
 }
 
 export function donationAccessFilter(user, donationId) {
+  // Administrators can access any donation; other callers are scoped to their own.
   return user.role === "Administrator"
     ? { _id: donationId }
     : { _id: donationId, donor_id: user.id };

@@ -1,6 +1,7 @@
 import axios from 'axios';
 
 const api = axios.create({
+  // Set VITE_API_URL when the frontend and API are not served from the local default.
   baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
   headers: {
     'Content-Type': 'application/json',

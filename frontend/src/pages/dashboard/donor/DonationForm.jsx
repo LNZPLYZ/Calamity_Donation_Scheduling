@@ -170,7 +170,7 @@ export default function DonationForm() {
     setItems((prev) => prev.filter((_, i) => i !== index));
   };
 
-  // Temporary submission handler (backend connection comes later)
+  // New donations are handed to the review step; edits are saved directly.
   async function handleSubmit(event) {
     event.preventDefault();
 

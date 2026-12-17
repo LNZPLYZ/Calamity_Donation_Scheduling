@@ -47,6 +47,7 @@ export default function VerifyReceipts() {
     selected &&
     confirmed &&
     (selected.items || []).length > 0 &&
+    // Require a non-negative actual count for every pledged item before confirmation.
     (selected.items || []).every((item) => {
       const value = received[item._id];
       return value !== "" && Number.isFinite(Number(value)) && Number(value) >= 0;
