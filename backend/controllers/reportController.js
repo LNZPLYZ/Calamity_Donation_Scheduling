@@ -60,8 +60,8 @@ export function parseReportFilters(query = {}) {
   }
 
   if (dateTo) {
-    // Treat a date-only upper bound as inclusive of the entire selected day.
-    dateTo.setHours(23, 59, 59, 999);
+    // Date inputs are date-only values parsed at UTC midnight; include that full UTC day.
+    dateTo.setUTCHours(23, 59, 59, 999);
   }
 
   const category =

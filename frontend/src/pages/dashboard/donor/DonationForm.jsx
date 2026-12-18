@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
+import SearchableSelect from "../../../components/common/SearchableSelect.jsx";
 import api from "../../../services/api.js";
 import { useAuth } from "../../../context/AuthContext.jsx";
 
@@ -291,22 +292,19 @@ export default function DonationForm() {
             <div className="input-field">
               <label htmlFor="calamity_id">Related Calamity</label>
 
-              <select
+              <SearchableSelect
                 id="calamity_id"
                 name="calamity_id"
                 value={donation.calamity_id}
                 onChange={handleDonationChange}
-              >
-                <option value="">Select a calamity (optional)</option>
-                {calamities.map((calamity) => (
-                  <option key={calamity._id} value={calamity._id}>
-                    {calamity.calamity_name}
-                    {calamity.city_municipality
-                      ? ` - ${calamity.city_municipality}`
-                      : ""}
-                  </option>
-                ))}
-              </select>
+                options={calamities.map((calamity) => ({
+                  value: calamity._id,
+                  label: `${calamity.calamity_name}${calamity.city_municipality
+                    ? ` - ${calamity.city_municipality}`
+                    : ""}`,
+                }))}
+                placeholder="Select a calamity (optional)"
+              />
             </div>
 
             <div className="input-field">
@@ -382,21 +380,15 @@ export default function DonationForm() {
                   <div className="input-field">
                     <label htmlFor={`category_${index}`}>Category</label>
 
-                    <select
+                    <SearchableSelect
                       id={`category_${index}`}
                       name="category"
                       value={item.category}
                       onChange={(e) => handleItemChange(index, e)}
                       required
-                    >
-                      <option value="">Select category</option>
-
-                      {itemCategories.map((category) => (
-                        <option key={category} value={category}>
-                          {category}
-                        </option>
-                      ))}
-                    </select>
+                      options={itemCategories.map((category) => ({ value: category, label: category }))}
+                      placeholder="Select category"
+                    />
                   </div>
 
                   <div className="input-field">
@@ -431,17 +423,17 @@ export default function DonationForm() {
                   <div className="input-field donation-full-width">
                     <label htmlFor={`condition_${index}`}>Item Condition</label>
 
-                    <select
+                    <SearchableSelect
                       id={`condition_${index}`}
                       name="item_condition"
                       value={item.item_condition}
                       onChange={(e) => handleItemChange(index, e)}
-                    >
-                      <option value="">Select item condition</option>
-                      <option value="New">New</option>
-                      <option value="Good">Good</option>
-                      <option value="Fair">Fair</option>
-                    </select>
+                      options={["New", "Good", "Fair"].map((condition) => ({
+                        value: condition,
+                        label: condition,
+                      }))}
+                      placeholder="Select item condition"
+                    />
                   </div>
                 </div>
               </div>

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import ErrorMessage from "../../components/common/ErrorMessage.jsx";
+import SearchableSelect from "../../components/common/SearchableSelect.jsx";
 import api from "../../services/api.js";
 import { useAuth } from "../../context/AuthContext.jsx";
 
@@ -131,25 +132,29 @@ export default function AdminUserManagement() {
             onChange={(event) => setSearch(event.target.value)}
             aria-label="Search accounts"
           />
-          <select
+          <SearchableSelect
             value={roleFilter}
             onChange={(event) => setRoleFilter(event.target.value)}
             aria-label="Filter accounts by role"
-          >
-            <option value="All">All roles</option>
-            {roles.map((role) => (
-              <option key={role} value={role}>{role}</option>
-            ))}
-          </select>
-          <select
+            options={[
+              { value: "All", label: "All roles" },
+              ...roles.map((role) => ({ value: role, label: role })),
+            ]}
+            clearValue="All"
+            placeholder="All roles"
+          />
+          <SearchableSelect
             value={statusFilter}
             onChange={(event) => setStatusFilter(event.target.value)}
             aria-label="Filter accounts by status"
-          >
-            <option value="All">All statuses</option>
-            <option value="Active">Active</option>
-            <option value="Inactive">Inactive</option>
-          </select>
+            options={[
+              { value: "All", label: "All statuses" },
+              { value: "Active", label: "Active" },
+              { value: "Inactive", label: "Inactive" },
+            ]}
+            clearValue="All"
+            placeholder="All statuses"
+          />
         </div>
         {loading ? <p>Loading users...</p> : (
           <div className="table-container">
@@ -184,18 +189,18 @@ export default function AdminUserManagement() {
                       </td>
                       <td>
                         <div className="role-select-wrap">
-                          <select
+                          <SearchableSelect
                             className="role-select"
                             aria-label={`Role for ${account.first_name} ${account.last_name}`}
                             value={selectedRoles[account._id] || account.role}
                             disabled={isCurrentUser || savingUserId === account._id}
+                            clearable={false}
+                            options={roles.map((role) => ({ value: role, label: role }))}
                             onChange={(event) => setSelectedRoles((current) => ({
                               ...current,
                               [account._id]: event.target.value,
                             }))}
-                          >
-                            {roles.map((role) => <option key={role} value={role}>{role}</option>)}
-                          </select>
+                          />
                         </div>
                       </td>
                       <td>

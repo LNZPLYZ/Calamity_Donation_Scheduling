@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import api from "../../services/api.js";
 import ErrorMessage from "../../components/common/ErrorMessage.jsx";
+import SearchableSelect from "../../components/common/SearchableSelect.jsx";
 
 const emptyForm = {
   calamity_name: "",
@@ -115,11 +116,15 @@ export default function CalamityManagement() {
           </div>
           <div className="input-field">
             <label htmlFor="status">Status</label>
-            <select id="status" name="status" value={form.status} onChange={updateField}>
-              <option value="Active">Active</option>
-              <option value="Monitoring">Monitoring</option>
-              <option value="Resolved">Resolved</option>
-            </select>
+            <SearchableSelect
+              id="status"
+              name="status"
+              value={form.status}
+              onChange={updateField}
+              options={["Active", "Monitoring", "Resolved"].map((status) => ({ value: status, label: status }))}
+              clearable={false}
+              placeholder="Select status"
+            />
           </div>
           {["province", "city_municipality", "barangay", "street", "specific_address"].map((field) => (
             <div className="input-field" key={field}>

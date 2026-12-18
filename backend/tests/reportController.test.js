@@ -28,6 +28,16 @@ test("report filters validate date order and category values", () => {
   );
 });
 
+test("date-only report filters include the full selected UTC day", () => {
+  const filters = parseReportFilters({
+    dateFrom: "2026-12-10",
+    dateTo: "2026-12-10",
+  });
+
+  assert.equal(filters.dateFrom.toISOString(), "2026-12-10T00:00:00.000Z");
+  assert.equal(filters.dateTo.toISOString(), "2026-12-10T23:59:59.999Z");
+});
+
 test("donated vs received matches original item IDs and reports partial quantities", () => {
   const rows = buildDonatedVsReceivedRows(
     [

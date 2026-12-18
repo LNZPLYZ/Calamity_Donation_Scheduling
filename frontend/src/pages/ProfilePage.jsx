@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import ErrorMessage from '../components/common/ErrorMessage.jsx';
+import SearchableSelect from '../components/common/SearchableSelect.jsx';
 import { useAuth } from '../context/AuthContext.jsx';
 import api from '../services/api.js';
 
@@ -194,15 +195,20 @@ export default function ProfilePage() {
               </div>
               <div className="input-field">
                 <label htmlFor="gender">Gender</label>
-                <select id="gender" name="gender" value={form.gender} onChange={updateField}>
-                  {!genderOptions.includes(form.gender) && form.gender && (
-                    <option value={form.gender}>{form.gender}</option>
-                  )}
-                  <option value="">Prefer not to specify</option>
-                  {genderOptions.slice(1).map((option) => (
-                    <option key={option} value={option}>{option}</option>
-                  ))}
-                </select>
+                <SearchableSelect
+                  id="gender"
+                  name="gender"
+                  value={form.gender}
+                  onChange={updateField}
+                  options={[
+                    ...(!genderOptions.includes(form.gender) && form.gender
+                      ? [{ value: form.gender, label: form.gender }]
+                      : []),
+                    { value: '', label: 'Prefer not to specify' },
+                    ...genderOptions.slice(1).map((option) => ({ value: option, label: option })),
+                  ]}
+                  placeholder="Prefer not to specify"
+                />
               </div>
             </div>
           </section>

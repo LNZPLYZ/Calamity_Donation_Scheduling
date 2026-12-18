@@ -5,7 +5,9 @@ export default function AuthLayout({ children }) {
     <main className="auth-layout">
       <aside className="auth-purpose-panel" aria-label="About Relief">
         <Link className="auth-brand" to="/" aria-label="Relief home">
-          <span className="auth-brand-mark" aria-hidden="true">+</span>
+          <span className="auth-brand-mark" aria-hidden="true">
+            <span>+</span>
+          </span>
           <span className="auth-brand-copy">
             <strong>relief</strong>
             <small>DONATION &amp; PICKUP</small>

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import StatusBadge from "../../../components/common/StatusBadge.jsx";
+import SearchableSelect from "../../../components/common/SearchableSelect.jsx";
 import api from "../../../services/api.js";
 import { useAuth } from "../../../context/AuthContext.jsx";
 
@@ -188,17 +189,20 @@ export default function MyDonations({ adminAll = false }) {
             onChange={(e) => setSearch(e.target.value)}
           />
 
-          <select
+          <SearchableSelect
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-          >
-            <option value="All">All Statuses</option>
-            <option value="Pending">Pending</option>
-            <option value="Pickup Requested">Pickup Requested</option>
-            <option value="Collected">Collected</option>
-            <option value="Received">Received</option>
-            <option value="Cancelled">Cancelled</option>
-          </select>
+            options={[
+              { value: "All", label: "All Statuses" },
+              { value: "Pending", label: "Pending" },
+              { value: "Pickup Requested", label: "Pickup Requested" },
+              { value: "Collected", label: "Collected" },
+              { value: "Received", label: "Received" },
+              { value: "Cancelled", label: "Cancelled" },
+            ]}
+            clearValue="All"
+            placeholder="All Statuses"
+          />
         </div>
 
         {/* Donations Table */}

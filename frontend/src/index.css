@@ -180,13 +180,123 @@ h1 {
   font: inherit;
 }
 
-.input-field select {
+.input-field select,
+.input-field .searchable-select-input {
   width: 100%;
   padding: 0.65rem 0.75rem;
   border: 1px solid #cbd3df;
   border-radius: 0.5rem;
   background: #fff;
   font: inherit;
+}
+
+.searchable-select {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.searchable-select-control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-width: 0;
+}
+
+.searchable-select-input {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  padding: 0.65rem 2.5rem 0.65rem 0.75rem;
+  border: 1px solid #cbd3df;
+  border-radius: 0.5rem;
+  background: #fff;
+  color: #172033;
+  font: inherit;
+}
+
+.searchable-select-input-clearable {
+  padding-right: 4.25rem;
+}
+
+.searchable-select-input:focus {
+  outline: 2px solid #8da9e5;
+  outline-offset: 1px;
+}
+
+.searchable-select-toggle,
+.searchable-select-clear {
+  position: absolute;
+  top: 50%;
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  padding: 0;
+  transform: translateY(-50%);
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: #58647a;
+  cursor: pointer;
+}
+
+.searchable-select-toggle {
+  right: 0.25rem;
+}
+
+.searchable-select-toggle::after {
+  width: 0.45rem;
+  height: 0.45rem;
+  transform: translateY(-0.1rem) rotate(45deg);
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  content: "";
+}
+
+.searchable-select-clear {
+  right: 2rem;
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.searchable-select-toggle:disabled,
+.searchable-select-clear:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.searchable-select-dropdown {
+  position: fixed;
+  z-index: 3000;
+  overflow-y: auto;
+  border: 1px solid #cbd3df;
+  border-radius: 0.5rem;
+  background: #fff;
+  box-shadow: 0 0.5rem 1.5rem rgb(28 43 75 / 16%);
+  overscroll-behavior: contain;
+}
+
+.searchable-select-option,
+.searchable-select-no-results {
+  padding: 0.65rem 0.75rem;
+  color: #172033;
+  font: inherit;
+  overflow-wrap: anywhere;
+}
+
+.searchable-select-option {
+  cursor: pointer;
+}
+
+.searchable-select-option:hover,
+.searchable-select-option.active,
+.searchable-select-option[aria-selected="true"] {
+  background: #edf2fb;
+}
+
+.searchable-select-no-results {
+  color: #58647a;
 }
 
 .input-field input:focus {
@@ -981,7 +1091,8 @@ h1 {
 }
 
 .donation-toolbar input,
-.donation-toolbar select {
+.donation-toolbar select,
+.donation-toolbar .searchable-select-input {
   padding: 11px 14px;
   border: 1px solid #d9e0ea;
   border-radius: 8px;
@@ -996,8 +1107,14 @@ h1 {
 }
 
 .donation-toolbar input:focus,
-.donation-toolbar select:focus {
+.donation-toolbar select:focus,
+.donation-toolbar .searchable-select-input:focus {
   border-color: #3156a4;
+}
+
+.donation-toolbar > .searchable-select {
+  flex: 0 1 220px;
+  width: auto;
   box-shadow: 0 0 0 3px rgba(49, 86, 164, 0.1);
 }
 
@@ -1060,6 +1177,11 @@ h1 {
 
   .donation-toolbar input,
   .donation-toolbar select {
+    width: 100%;
+  }
+
+  .donation-toolbar > .searchable-select {
+    flex-basis: 100%;
     width: 100%;
   }
 }
@@ -1316,7 +1438,8 @@ h1 {
 }
 
 .pickup-schedule-controls input,
-.pickup-schedule-controls select {
+.pickup-schedule-controls select,
+.pickup-schedule-controls .searchable-select-input {
   width: 100%;
   min-width: 0;
   padding: 0.65rem;
@@ -1395,6 +1518,10 @@ h1 {
   font-size: 22px;
   font-weight: 700;
   line-height: 1;
+}
+
+.auth-brand-mark > span {
+  transform: translateY(-2.5px);
 }
 
 .auth-brand-copy {
@@ -1549,6 +1676,7 @@ h1 {
 
 .auth-field input,
 .auth-field select,
+.auth-field .searchable-select-input,
 .auth-password-wrap input {
   width: 100%;
   height: 48px;
@@ -1563,8 +1691,13 @@ h1 {
   padding: 0 14px;
 }
 
+.auth-field .searchable-select-input {
+  padding-right: 42px;
+}
+
 .auth-field input:focus,
 .auth-field select:focus,
+.auth-field .searchable-select-input:focus,
 .auth-password-wrap input:focus {
   border-color: #146b59;
   box-shadow: 0 0 0 3px rgb(20 107 89 / 10%);
@@ -2107,7 +2240,8 @@ h1 {
 }
 
 .account-management-toolbar input,
-.account-management-toolbar select {
+.account-management-toolbar select,
+.account-management-toolbar .searchable-select-input {
   min-height: 40px;
   border: 1px solid #d6dfda;
   border-radius: 7px;
@@ -2120,7 +2254,8 @@ h1 {
 }
 
 .account-management-toolbar input:focus,
-.account-management-toolbar select:focus {
+.account-management-toolbar select:focus,
+.account-management-toolbar .searchable-select-input:focus {
   border-color: #146b59;
   box-shadow: 0 0 0 3px rgba(20, 107, 89, 0.12);
 }
@@ -2290,11 +2425,14 @@ h1 {
 
 .workspace-main .donation-form .input-field input,
 .workspace-main .donation-form .input-field select,
+.workspace-main .donation-form .input-field .searchable-select-input,
 .workspace-main .donation-form .input-field textarea,
 .workspace-main .donation-toolbar input,
 .workspace-main .donation-toolbar select,
+.workspace-main .donation-toolbar .searchable-select-input,
 .workspace-main .pickup-schedule-controls input,
-.workspace-main .pickup-schedule-controls select {
+.workspace-main .pickup-schedule-controls select,
+.workspace-main .pickup-schedule-controls .searchable-select-input {
   min-height: 40px;
   border: 1px solid #e2e9e5;
   border-radius: 7px;
@@ -3087,6 +3225,7 @@ h1 {
 }
 
 .workspace-main .admin-report-filters select,
+.workspace-main .admin-report-filters .searchable-select-input,
 .workspace-main .admin-report-filters input {
   height: 40px;
   border: 1px solid #e2e9e5;
@@ -3328,7 +3467,8 @@ h1 {
 }
 
 .workspace-main .pickup-schedule-controls input,
-.workspace-main .pickup-schedule-controls select {
+.workspace-main .pickup-schedule-controls select,
+.workspace-main .pickup-schedule-controls .searchable-select-input {
   border: 1px solid #e2e9e5;
   border-radius: 7px;
   background: #fff;
@@ -3717,6 +3857,10 @@ h1 {
   font-size: 17px;
   font-weight: 600;
   line-height: 1;
+}
+
+.guest-splash-brand-mark > span {
+  transform: translateY(-2px);
 }
 
 .guest-splash-brand-copy {
@@ -4275,7 +4419,8 @@ h1 {
 }
 
 .workspace-main .profile-form-grid input,
-.workspace-main .profile-form-grid select {
+.workspace-main .profile-form-grid select,
+.workspace-main .profile-form-grid .searchable-select-input {
   width: 100%;
   min-width: 0;
   min-height: 42px;
@@ -4289,7 +4434,8 @@ h1 {
 }
 
 .workspace-main .profile-form-grid input:focus,
-.workspace-main .profile-form-grid select:focus {
+.workspace-main .profile-form-grid select:focus,
+.workspace-main .profile-form-grid .searchable-select-input:focus {
   border-color: #146b59;
   outline: 2px solid rgb(20 107 89 / 14%);
   outline-offset: 1px;
@@ -4317,6 +4463,14 @@ h1 {
 .workspace-main .profile-save-button {
   min-width: 144px;
   background: #146b59;
+}
+
+.searchable-select-control .searchable-select-input {
+  padding-right: 2.5rem;
+}
+
+.searchable-select-control .searchable-select-input-clearable {
+  padding-right: 4.25rem;
 }
 
 @media (max-width: 768px) {

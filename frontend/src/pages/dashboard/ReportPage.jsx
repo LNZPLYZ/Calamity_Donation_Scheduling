@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import api from "../../services/api.js";
 import ErrorMessage from "../../components/common/ErrorMessage.jsx";
+import SearchableSelect from "../../components/common/SearchableSelect.jsx";
 
 const REPORTS = [
   ["donations-by-calamity", "Donations by Calamity", "Where support is directed"],
@@ -202,23 +203,24 @@ export default function ReportPage() {
         </label>
         <label>
           Calamity
-          <select value={calamityId} onChange={(event) => setCalamityId(event.target.value)}>
-            <option value="">All operations</option>
-            {calamities.map((calamity) => (
-              <option key={calamity._id} value={calamity._id}>
-                {calamity.calamity_name}
-              </option>
-            ))}
-          </select>
+          <SearchableSelect
+            value={calamityId}
+            onChange={(event) => setCalamityId(event.target.value)}
+            options={calamities.map((calamity) => ({
+              value: calamity._id,
+              label: calamity.calamity_name,
+            }))}
+            placeholder="All operations"
+          />
         </label>
         <label>
           Category
-          <select value={category} onChange={(event) => setCategory(event.target.value)}>
-            <option value="">All categories</option>
-            {CATEGORIES.map((item) => (
-              <option key={item} value={item}>{item}</option>
-            ))}
-          </select>
+          <SearchableSelect
+            value={category}
+            onChange={(event) => setCategory(event.target.value)}
+            options={CATEGORIES.map((item) => ({ value: item, label: item }))}
+            placeholder="All categories"
+          />
         </label>
         <div className="admin-filter-actions">
           <button type="submit" className="admin-primary-button" disabled={loading}>

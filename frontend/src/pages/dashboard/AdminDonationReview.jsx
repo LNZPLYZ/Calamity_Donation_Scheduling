@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import api from "../../services/api.js";
 import ErrorMessage from "../../components/common/ErrorMessage.jsx";
+import SearchableSelect from "../../components/common/SearchableSelect.jsx";
 
 export default function AdminDonationReview() {
   const { id } = useParams();
@@ -131,18 +132,16 @@ export default function AdminDonationReview() {
                 />
               </label>
               <label>Volunteer driver *
-                <select
+                <SearchableSelect
                   required
                   value={form.volunteer_id}
                   onChange={(event) => setForm((current) => ({ ...current, volunteer_id: event.target.value }))}
-                >
-                  <option value="">Select an active volunteer</option>
-                  {volunteers.map((volunteer) => (
-                    <option key={volunteer._id} value={volunteer._id}>
-                      {volunteer.first_name} {volunteer.last_name}
-                    </option>
-                  ))}
-                </select>
+                  options={volunteers.map((volunteer) => ({
+                    value: volunteer._id,
+                    label: `${volunteer.first_name} ${volunteer.last_name}`,
+                  }))}
+                  placeholder="Select an active volunteer"
+                />
               </label>
               <label>Remarks
                 <textarea

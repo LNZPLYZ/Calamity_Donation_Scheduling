@@ -1,19 +1,17 @@
+import SearchableSelect from "./SearchableSelect.jsx";
+
 export default function StatusFilter({
   value,
   onChange,
   options,
 }) {
   return (
-    <select
+    <SearchableSelect
       className="reusable-status-filter"
       value={value}
-      onChange={(e) => onChange(e.target.value)}
-    >
-      {options.map((option) => (
-        <option key={option.value} value={option.value}>
-          {option.label}
-        </option>
-      ))}
-    </select>
+      onChange={(event) => onChange(event.target.value)}
+      options={options}
+      clearable={false}
+    />
   );
 }

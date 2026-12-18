@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import LoadingIndicator from "../../../components/common/LoadingIndicator.jsx";
 import ErrorMessage from "../../../components/common/ErrorMessage.jsx";
+import SearchableSelect from "../../../components/common/SearchableSelect.jsx";
 import api from "../../../services/api.js";
 
 export default function VerifyReceipts() {
@@ -95,18 +96,16 @@ export default function VerifyReceipts() {
           <div className="receiver-verification-main">
             <section className="receiver-panel">
               <h2>Donation identification</h2>
-              <select
+              <SearchableSelect
                 aria-label="Donation"
                 value={selectedId}
                 onChange={(event) => setSelectedId(event.target.value)}
-              >
-                <option value="">Select a collected donation</option>
-                {donations.map((donation) => (
-                  <option key={donation._id} value={donation._id}>
-                    {donation._id}
-                  </option>
-                ))}
-              </select>
+                options={donations.map((donation) => ({
+                  value: donation._id,
+                  label: donation._id,
+                }))}
+                placeholder="Select a collected donation"
+              />
               {selected ? (
                 <p>{selected.items?.length || 0} item types · Awaiting actual quantities</p>
               ) : (

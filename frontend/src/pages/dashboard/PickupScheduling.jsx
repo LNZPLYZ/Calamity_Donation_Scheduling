@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import api from "../../services/api.js";
 import ErrorMessage from "../../components/common/ErrorMessage.jsx";
 import StatusBadge from "../../components/common/StatusBadge.jsx";
+import SearchableSelect from "../../components/common/SearchableSelect.jsx";
 
 function toLocalDateTime(value) {
   const date = new Date(value);
@@ -135,17 +136,15 @@ export default function PickupScheduling() {
                       <div className="pickup-schedule-controls">
                         <label>
                           Volunteer
-                          <select
+                          <SearchableSelect
                             value={form.volunteer_id || ""}
                             onChange={(event) => updateForm(donation._id, "volunteer_id", event.target.value)}
-                          >
-                            <option value="">Select volunteer</option>
-                            {volunteers.map((volunteer) => (
-                              <option key={volunteer._id} value={volunteer._id}>
-                                {volunteer.first_name} {volunteer.last_name}
-                              </option>
-                            ))}
-                          </select>
+                            options={volunteers.map((volunteer) => ({
+                              value: volunteer._id,
+                              label: `${volunteer.first_name} ${volunteer.last_name}`,
+                            }))}
+                            placeholder="Select volunteer"
+                          />
                         </label>
                         <label>
                           Pickup date and time
@@ -195,17 +194,16 @@ export default function PickupScheduling() {
                         <td>
                           {transaction.transaction_status === "Scheduled" ? (
                             <div className="pickup-schedule-controls">
-                              <select
+                              <SearchableSelect
                                 aria-label="Reassign volunteer"
                                 value={form.volunteer_id || transaction.user_id?._id || ""}
                                 onChange={(event) => updateForm(transaction._id, "volunteer_id", event.target.value)}
-                              >
-                                {volunteers.map((volunteer) => (
-                                  <option key={volunteer._id} value={volunteer._id}>
-                                    {volunteer.first_name} {volunteer.last_name}
-                                  </option>
-                                ))}
-                              </select>
+                                options={volunteers.map((volunteer) => ({
+                                  value: volunteer._id,
+                                  label: `${volunteer.first_name} ${volunteer.last_name}`,
+                                }))}
+                                placeholder="Select volunteer"
+                              />
                               <input
                                 aria-label="Rescheduled pickup date and time"
                                 type="datetime-local"

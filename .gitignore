@@ -5,4 +5,5 @@ coverage/
 .env
 .env.*
 !.env.example
+/backend/.seed-private/
 .DS_Store

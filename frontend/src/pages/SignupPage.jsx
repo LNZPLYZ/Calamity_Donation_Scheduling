@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import ErrorMessage from '../components/common/ErrorMessage.jsx';
+import SearchableSelect from '../components/common/SearchableSelect.jsx';
 import AuthLayout from '../components/layout/AuthLayout.jsx';
 import api from '../services/api.js';
 
@@ -109,16 +110,15 @@ export default function SignupPage() {
           </div>
           <div className="auth-field">
             <label htmlFor="role">Account type</label>
-            <select
+            <SearchableSelect
               id="role"
               name="role"
               onChange={updateField}
               value={form.role}
-            >
-              <option value="Donor">Donor</option>
-              <option value="Volunteer">Volunteer</option>
-              <option value="Receiver">Receiver</option>
-            </select>
+              options={['Donor', 'Volunteer', 'Receiver'].map((role) => ({ value: role, label: role }))}
+              clearable={false}
+              placeholder="Select account type"
+            />
           </div>
           <button className="auth-submit-button" disabled={submitting} type="submit">
             {submitting ? 'Creating account...' : 'Create account'}

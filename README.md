@@ -108,6 +108,48 @@ cd backend
 node --test --test-concurrency=1
 ```
 
+## Davao City operational data
+
+The Davao seeder uses the existing Mongoose models, writes transactionally, and
+generates dates relative to execution time. It is additive by default, uses
+deterministic IDs, refuses a database-name mismatch, and does not modify
+unrelated records. All fictional accounts are Active and receive unique random
+passwords. The credentials are saved in the git-ignored
+`backend/.seed-private/davao-credentials.json`; keep that file private.
+
+First inspect the proposed record counts without connecting to MongoDB:
+
+```powershell
+npm.cmd --prefix backend run seed:davao -- --plan
+```
+
+Configure `backend/.env` with the intended deployment's existing `MONGODB_URI`.
+Do not paste or commit its credentials. Then set the explicit target and run a
+read-only dry run:
+
+```powershell
+$env:SEED_TARGET = "deployed"
+$env:SEED_CONFIRM_DATABASE = "test"
+npm.cmd --prefix backend run seed:davao -- --dry-run --confirm-database=test
+```
+
+Proceed only if the dry run reports the expected database and collection
+counts. Insert the records with:
+
+```powershell
+npm.cmd --prefix backend run seed:davao -- --confirm-database=test
+```
+
+To update only deterministic records created by this seed version, pass
+`--update-generated` with the same database confirmation. Cleanup is separate
+and requires `--cleanup-generated --confirm-cleanup=davao-relief-v1`; it refuses
+to remove records referenced by non-seed donations or transactions.
+
+The current application has no assistance-request model, distribution
+transaction type, or distribution workflow. `Collection` is present in the
+transaction schema enum but has no API or UI workflow. These unsupported
+features are not invented or seeded.
+
 ## API Areas
 
 The Express API is mounted under `/api`:

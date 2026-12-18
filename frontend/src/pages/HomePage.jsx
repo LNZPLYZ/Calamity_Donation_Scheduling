@@ -12,7 +12,9 @@ export default function HomePage() {
     <main className="guest-splash">
       <aside className="guest-splash-aside">
         <Link className="guest-splash-brand" to="/" aria-label="Relief home">
-          <span className="guest-splash-brand-mark" aria-hidden="true">+</span>
+          <span className="guest-splash-brand-mark" aria-hidden="true">
+            <span>+</span>
+          </span>
           <span className="guest-splash-brand-copy">
             <strong>relief</strong>
             <small>DONATION &amp; PICKUP</small>
